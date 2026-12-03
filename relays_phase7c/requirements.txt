@@ -3,3 +3,4 @@ numpy
 pytest
 pytest-asyncio
 pymongo>=4.6
+mongomock>=4.1
