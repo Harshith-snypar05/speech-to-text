@@ -1,6 +1,6 @@
 # Phase 0 — Proposed architecture decision records
 
-All PROPOSED. None approved. Draft, uncommitted. Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03.
+All PROPOSED. None approved. Draft (first committed in `0adae4f`). Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03.
 Spec requires ADRs for: media pipeline, event bus, storage, model gateway, search, integration framework. ADR-004 (ASR paths) is added at the owner's request. Each ADR lists facts, options, a recommendation and what evidence is still needed.
 
 Constraints from owner decisions that apply to all ADRs: V1 is web + Android, English-only, real-time transcription, history, editing, sharing, usage (D-02/D-03); no raw-audio storage without separate approval (D-05); no new model, GPU, provider or multi-process deployment without approval (D-10); billing on hold (D-01).

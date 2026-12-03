@@ -1,6 +1,6 @@
 # Phase 0 — MongoDB Atlas region, compute placement, and backup/DR
 
-Status: DRAFT, uncommitted. Read-only investigation. Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03.
+Status: DRAFT (first committed in `0adae4f`). Read-only investigation. Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03.
 
 **Owner instruction (2026-12-03): Atlas decisions are deferred.** The current Atlas setup stays unchanged: no tier upgrade or downgrade, no paid backups, no region change, no migration, no database configuration change. The following are marked **Pending — Owner Decision** and nothing in this document may be read as approving them: Atlas tier, backup status, data size, recovery strategy (RPO, RTO, retention), region/compute placement. Sections 5 to 9 are analysis kept for when the owner reopens the topic. Phase 0 work continues without blocking on Atlas.
 Nothing in Atlas or AWS was touched, queried, enabled, purchased or migrated. No credentials, connection strings or secrets were read or are quoted here (`.env` and `staging_secrets/` were not opened). No database region migration or backup change is approved by this document: every option below is a recommendation that waits for the owner.

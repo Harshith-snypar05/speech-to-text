@@ -1,6 +1,6 @@
 # Phase 0 — Consent and recording-visibility UX requirements
 
-Status: DRAFT requirements, uncommitted. Not implemented. Nothing here is legal advice. **Every user-facing sentence in this document is placeholder text, and every jurisdictional point is a question for a lawyer.** Items tagged `[LEGAL]` must not ship until a lawyer has approved the wording and the obligations behind it.
+Status: DRAFT requirements (first committed in `0adae4f`). Not implemented. Nothing here is legal advice. **Every user-facing sentence in this document is placeholder text, and every jurisdictional point is a question for a lawyer.** Items tagged `[LEGAL]` must not ship until a lawyer has approved the wording and the obligations behind it.
 Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03. Scope follows D-02 and D-03: web and Android, English only, no raw-audio storage (D-05).
 
 ## 1. Current state (VERIFIED by reading, not by running the apps)

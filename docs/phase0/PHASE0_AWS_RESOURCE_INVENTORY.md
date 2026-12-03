@@ -1,7 +1,7 @@
 # Phase 0 — AWS resource inventory (from existing audit; not re-verified)
 
 **Evidence age.** Taken from `docs/performance/AWS_INFRASTRUCTURE_AUDIT.md` (2026-11-28, VERIFIED at that time) and `BENCHMARK_RESULTS_TWO_PROCESS.md` (2026-11-28). I did **not** query AWS in this pass: the login session is expired and the owner has said not to assume credentials. Anything below may have changed since. No AWS change was made.
-Account: 731694851198, profile `Snypar`, region ap-southeast-2 (Sydney). Plan FREE with $100.00 credits remaining at check time, expiring 2027-05-27. Monthly cost figures are ESTIMATES from `COST_OPTIMIZATION_ANALYSIS.md` (about $0.50/month residual storage). Draft, uncommitted.
+Account: 731694851198, profile `Snypar`, region ap-southeast-2 (Sydney). Plan FREE with $100.00 credits remaining at check time, expiring 2027-05-27. Monthly cost figures are ESTIMATES from `COST_OPTIMIZATION_ANALYSIS.md` (about $0.50/month residual storage). Draft (first committed in `0adae4f`).
 
 | Resource | Purpose | Dependencies | Last-used evidence | Est. monthly | Needed for future benchmarks? |
 |---|---|---|---|---|---|

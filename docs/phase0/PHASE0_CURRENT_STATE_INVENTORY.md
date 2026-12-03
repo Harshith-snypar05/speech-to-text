@@ -1,7 +1,7 @@
 # Phase 0 — Current-state inventory
 
 Spec: `01_Scriptliv_Complete_Developer_Specification.pdf` (Vol. 1 v2.0 + Engineering Supplement v3.0), Phase 0 build scope.
-Branch: `reliability-refactor`. Evidence baseline `a46c582`; current local HEAD `c2d2773` (owner-approved Flutter test fix, not pushed); this docs folder is uncommitted.
+Branch: `reliability-refactor`. Evidence baseline `a46c582`; HEAD `38ddb65` = `origin/reliability-refactor`. After the baseline, all pushed: `c2d2773` (owner-approved Flutter test fix), `0adae4f` (first version of this docs folder), `38ddb65` (relay requirements fix). GitHub CI observed 2026-12-03: see `PHASE0_DECISION_REGISTER.md` section 1a.
 Date: 2026-12-03.
 
 Evidence labels: **VERIFIED** = I ran it or read the code in this pass. **DOC-CLAIM** = stated in a repo doc, not re-checked by me. **UNVERIFIED** = no evidence either way. **ABSENT** = searched, not found.
@@ -12,17 +12,17 @@ Status labels (spec): implemented / partial / broken / planned / unverified.
 | Suite | Command | Result | Label |
 |---|---|---|---|
 | API | `python -m pytest -q` in `scriptliv_api` | 367 passed, 4 skipped, 60.8 s | VERIFIED |
-| Relay | `python -m pytest -q` in `relays_phase7c` | 214 passed, 13 skipped, 68.7 s | VERIFIED |
+| Relay | `python -m pytest -q` in `relays_phase7c` | Local: 214 passed, 13 skipped, 68.7 s. **GitHub CI at `0adae4f` failed at collection** (`ModuleNotFoundError: No module named 'mongomock'`, undeclared in `relays_phase7c/requirements.txt`); fixed by `38ddb65`, after which the CI `relay` job passed. A fresh venv from the relay requirements alone gives 214 passed, 13 skipped | VERIFIED |
 | Web | `npm test` in `scriptliv_web` | 28 passed (2 files) | VERIFIED |
 | Web typecheck / lint / build | `tsc --noEmit`, `npm run lint`, `npm run build` | all clean / exit 0 (run 2026-12-03) | VERIFIED |
-| Flutter | `flutter analyze --no-fatal-infos`, `flutter test` | Flutter 3.44.6 / Dart 3.12.2. At `a46c582`: analyze 5 info, 0 errors; test 69 passed, 1 failed (promo panel render needed `INTER_TTF`). At `c2d2773` (local, not pushed): analyze 4 info, 0 errors; **test 71 of 71 passed**; GitHub CI not observed. The platform doc's SDK-mismatch claim is stale: `pubspec.yaml` now says `^3.12.0` | VERIFIED |
-| Docker images | CI `images` job | not run: Docker daemon not running | UNVERIFIED |
+| Flutter | `flutter analyze --no-fatal-infos`, `flutter test` | Flutter 3.44.6 / Dart 3.12.2. At `a46c582`: analyze 5 info, 0 errors; test 69 passed, 1 failed (promo panel render needed `INTER_TTF`). At `c2d2773`: analyze 4 info, 0 errors; **test 71 of 71 passed** locally; the **GitHub CI `app` job passed** (`pub get --enforce-lockfile`, analyze, test; runs 47149890445 and 47156416179; CI test counts not seen). The platform doc's SDK-mismatch claim is stale: `pubspec.yaml` now says `^3.12.0` | VERIFIED |
+| Docker images | CI `images` job | GitHub CI: api, web and relay image builds all succeeded (runs 47149890445 and 47156416179). Local: not run, Docker daemon not running. The relay image uses an unpinned whisper.cpp fork (N-05) | CI VERIFIED (step conclusions); local UNVERIFIED |
 
 Skipped tests (4 API, 13 relay): inspected in the second Phase 0 pass.
 - 4 API skips are all `personal_limit` tests, disabled with enforcement on 2026-11-26. See `PHASE0_PERSONAL_LIMIT_ANALYSIS.md` §8 (VERIFIED).
 - 13 relay skips need `parakeet.dll`, the 669 MB model or audio fixtures, so CI never exercises the native ASR path. See `PHASE0_ASR_REPRODUCIBILITY.md` §4 (VERIFIED).
 
-Flutter failure detail, the approved fix (committed locally as `c2d2773`, not pushed: vendored Inter fixture, temp-dir output, stronger assertions, CI pin 3.44.6 with `--enforce-lockfile`, lock regenerated; 71/71 pass locally) and the lock finding: `PHASE0_FLUTTER_TEST_ENV_PROPOSAL.md`. The pre-fix test also wrote into a tracked PNG under `docs/play_store_assets/`.
+Flutter failure detail, the approved fix (committed as `c2d2773` and pushed: vendored Inter fixture, temp-dir output, stronger assertions, CI pin 3.44.6 with `--enforce-lockfile`, lock regenerated; 71/71 pass locally; `app` job green in CI) and the lock finding: `PHASE0_FLUTTER_TEST_ENV_PROPOSAL.md`. The pre-fix test also wrote into a tracked PNG under `docs/play_store_assets/`.
 
 ## 2. Client inventory
 

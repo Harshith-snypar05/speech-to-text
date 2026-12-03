@@ -1,6 +1,6 @@
 # Phase 0 — WER baseline study plan
 
-Status: PLAN ONLY. Approved by owner to plan and prepare. Nothing run, nothing purchased. Draft, uncommitted.
+Status: PLAN ONLY. Approved by owner to plan and prepare. Nothing run, nothing purchased. Draft (first committed in `0adae4f`).
 Baseline code: `reliability-refactor` @ `a46c582`. Date 2026-12-03.
 
 **Separation rule (owner, Block A).** The WER study is a **separate offline evaluation**. It must not share production or staging inference resources (no use of the live relay, workers, GPU, Atlas or AWS account that serve customers), must not buy datasets, and must not incur external spend without a new approval. It runs on a throw-away local environment with its own copy of the models. Reproducing the systems under test depends on the open items in `PHASE0_ASR_REPRODUCIBILITY.md` (`stream_worker.py` was located on 2026-12-03 outside the repository and is untracked, its identity against the staging version is unverified, and it does not serve `multitalker`; whisper.cpp is unpinned; model checksums are unrecorded): until those are resolved, the EOU + Nemotron arm cannot be reproduced from the repository alone and results for it would be unreproducible.

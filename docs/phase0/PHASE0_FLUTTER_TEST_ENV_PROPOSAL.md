@@ -1,12 +1,12 @@
 # Phase 0 — Flutter test environment proposal
 
-Status: **IMPLEMENTED and COMMITTED locally as `c2d2773` on 2026-12-03 (owner-approved Flutter-only commit); NOT pushed; not yet observed in CI.** The owner approved regenerating `pubspec.lock` under 3.44.6, and `--enforce-lockfile` is now enabled in CI (section 5). Baseline `reliability-refactor` @ `a46c582`.
+Status: **IMPLEMENTED, COMMITTED as `c2d2773` and PUSHED on 2026-12-03 (owner-approved Flutter-only commit); OBSERVED PASSING in GitHub CI (`app` job, runs 47149890445 and 47156416179).** The owner approved regenerating `pubspec.lock` under 3.44.6, and `--enforce-lockfile` is now enabled in CI (section 5). Baseline `reliability-refactor` @ `a46c582`.
 
 Sections 1 and 2 describe the problem and options as found. Section 3 is what was applied. Section 5 holds the open `pubspec.lock` decision.
 
 ## 1. The failure (VERIFIED, local run)
 
-As found at `a46c582`, `flutter test` in `st_transcribe_app`: 69 passed, 1 failed (this section and section 2 describe the problem before the fix; the fix is in section 3). The failing test is `test/promo/panel_render_test.dart`: it requires an environment variable `INTER_TTF` pointing at the Inter variable font and fails with `set INTER_TTF to the Inter variable ttf` when it is unset. No product code is involved. The same test would fail on a clean CI checkout, because `.github/workflows/ci.yml` (`app` job) runs plain `flutter test` and nothing sets `INTER_TTF`. The CI run itself has not been observed.
+As found at `a46c582`, `flutter test` in `st_transcribe_app`: 69 passed, 1 failed (this section and section 2 describe the problem before the fix; the fix is in section 3). The failing test is `test/promo/panel_render_test.dart`: it requires an environment variable `INTER_TTF` pointing at the Inter variable font and fails with `set INTER_TTF to the Inter variable ttf` when it is unset. No product code is involved. The same test would fail on a clean CI checkout, because `.github/workflows/ci.yml` (`app` job) runs plain `flutter test` and nothing sets `INTER_TTF`. When this was written the CI run had not been observed; it has since passed with the fix (section 6).
 
 Findings about the test (VERIFIED by reading):
 1. It is a marketing renderer ("Renders Play Store promo panels to PNG. Not shipped in the app"), but it lives in the normal test tree.
@@ -24,7 +24,7 @@ Findings about the test (VERIFIED by reading):
 | C. Substitute the bundled Plus Jakarta Sans in tests | Yes | Panels would render in a different font than the real marketing output, so the test no longer verifies the real design | Rejected for fidelity |
 | D. Exclude or tag-skip the test | n/a | Hides the problem | **Not acceptable per the owner's instruction** |
 
-## 3. Change set (owner-approved; committed locally as `c2d2773`, not pushed)
+## 3. Change set (owner-approved; committed as `c2d2773` and pushed)
 
 The original plan is listed first, then what was actually done.
 
@@ -39,7 +39,7 @@ As committed in `c2d2773` (VERIFIED locally):
 - `test/promo/panel_render_test.dart` rewritten: `INTER_TTF` optional with the fixture as fallback; output to a temp directory deleted afterwards; `PANEL_OUT=<dir>` is the only way to write elsewhere; assertions now cover size, raw RGBA length, colour variety, opacity, dark and light pixels in the headline band, PNG signature and size, read-back decode, a check that Inter really loaded (text width differs from a non-existent family), and an unchanged-fingerprint check on the tracked `01-live.png`.
 - `.github/workflows/ci.yml`, `app` job: `flutter-version: 3.44.6` added and `flutter pub get --enforce-lockfile` (after the owner-approved lock regeneration, section 5).
 - `pubspec.lock` regenerated under 3.44.6; `test/fixtures/fonts/.gitattributes` (`* -text`) keeps the font and licence byte-identical on Windows.
-- Result with `INTER_TTF` and `PANEL_OUT` unset: `flutter analyze --no-fatal-infos` 4 info, 0 errors (all pre-existing); `flutter test` 71 of 71 pass; `flutter pub get --enforce-lockfile` succeeds and leaves the lock unchanged; tracked panel PNG hashes identical before and after; no temp directories left behind. Not verified: the GitHub CI `app` job (no push approved).
+- Result with `INTER_TTF` and `PANEL_OUT` unset: `flutter analyze --no-fatal-infos` 4 info, 0 errors (all pre-existing); `flutter test` 71 of 71 pass; `flutter pub get --enforce-lockfile` succeeds and leaves the lock unchanged; tracked panel PNG hashes identical before and after; no temp directories left behind. The GitHub CI `app` job was verified afterwards (section 6).
 
 ## 4. Proposed pinned Flutter version for CI
 
@@ -81,5 +81,5 @@ Decision: owner approved option 1. Done in `c2d2773`: lock regenerated on 3.44.6
 
 ## 6. Remaining verification
 
-1. Run the `app` job in CI on the branch once pushed (push needs separate approval) and observe it. NOT DONE.
+1. Run the `app` job in CI on the branch once pushed and observe it. DONE 2026-12-03: pushed with `0adae4f`; the `app` job passed in run 47149890445 (`flutter pub get --enforce-lockfile`, `flutter analyze --no-fatal-infos`, `flutter test` all succeeded) and again in run 47156416179 at `38ddb65`. These are step conclusions only: CI logs were not readable (HTTP 403), so CI test counts were not seen.
 2. Line endings: a `.gitattributes` (`* -text`) beside the font keeps the bytes unchanged; staged blob hashes matched the README.

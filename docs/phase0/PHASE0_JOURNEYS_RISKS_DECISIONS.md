@@ -71,7 +71,7 @@ Superseded in detail by `PHASE0_GAP_CHECKLIST.md` (updated 2026-12-03, second pa
 
 | Gate condition | State |
 |---|---|
-| Current build reproducible | Partly: API, relay and web tests reproduce. Flutter, web build/lint and Docker not confirmed |
+| Current build reproducible | Partly: API, relay and web tests reproduce. Flutter, web build/lint and Docker not confirmed (historical; superseded by `PHASE0_GAP_CHECKLIST.md`, which now records the CI results) |
 | Critical risks known | Mostly listed above; consent gap and `/internal` exposure are the notable ones. Pen-test and WER not done |
 | Launch scope agreed | NO. Needs user decisions (below) |
 | Baseline measurements exist | Partial: performance and cost yes; accuracy, diarisation, failure rates no |

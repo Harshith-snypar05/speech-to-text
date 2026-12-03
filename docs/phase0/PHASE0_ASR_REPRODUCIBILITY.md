@@ -1,6 +1,6 @@
 # Phase 0 — ASR reproducibility audit
 
-Status: DRAFT, uncommitted. Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03. Read-only: nothing was launched, built or downloaded.
+Status: DRAFT (first committed in `0adae4f`). Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03. Read-only: nothing was launched, built or downloaded.
 Question: can the customer-facing ASR path be reproduced from tracked repo contents?
 
 **Short answer.** The Parakeet in-process path can be rebuilt from tracked files plus two external artefacts (the whisper.cpp fork and the model file), but neither is pinned. The EOU 120M streaming worker and the Nemotron refinement worker **cannot be rebuilt from git**: their server source (`asr_worker/stream_worker.py`) is not in the repo and was never committed on any branch. **Update 2026-12-03: a copy was located outside the repo** (section 7). It is not tracked, not pinned and its match with what staging ran is not proven. Which path real customers use is itself contradicted by the docs.
@@ -10,7 +10,7 @@ Question: can the customer-facing ASR path be reproduced from tracked repo conte
 | Component | Tracked? | Evidence |
 |---|---|---|
 | Relay (`relays_phase7c/`), incl. `engines/parakeet_native_engine.py` and `engines/streaming_worker_engine.py` | Yes | `git ls-files` |
-| Relay `Dockerfile`, `requirements.txt` | Yes | CPU-only build; `requirements.txt` lists `websockets`, `numpy`, `pytest`, `pytest-asyncio`, `pymongo>=4.6` with no version pins |
+| Relay `Dockerfile`, `requirements.txt` | Yes | CPU-only build; `requirements.txt` lists `websockets`, `numpy`, `pytest`, `pytest-asyncio`, `pymongo>=4.6`, `mongomock>=4.1` (added in `38ddb65`; the relay tests import it), with no exact version pins |
 | `whisper.cpp/` (native Parakeet library) | **No, gitignored** (`.gitignore:3`). It is a separate repository, a fork at `github.com/Harshith-snypar05/whisper.cpp`, local HEAD `231638a` ("devops: add -DGGML_NATIVE=OFF", 2026-10-19), clean working tree | `git check-ignore`, `git -C whisper.cpp` |
 | Parakeet model `ggml-parakeet-tdt-0.6b-v2-q8_0.bin` (about 669 MB) | **No.** Path fixed in `parakeet_relay.py:84`; runbook says copy it onto the server by hand. No checksum or source URL is recorded in the repo. A converter exists in the fork (`models/convert-parakeet-to-ggml.py`) | grep, runbook §2 |
 | `asr_worker/canary_worker.py` (Canary-Qwen-2.5B second-pass worker) | Yes | `git ls-files` |
@@ -19,7 +19,7 @@ Question: can the customer-facing ASR path be reproduced from tracked repo conte
 | EOU 120M and Nemotron model checkpoints | Not recorded in tracked docs, but named in code: `streaming_worker_engine.py` `MODELS` (tracked) and the located worker both map `eou120m` to `nvidia/parakeet_realtime_eou_120m-v1`, `nemotron` to `nvidia/nemotron-speech-streaming-en-0.6b`, `nemotron35` to `nvidia/nemotron-3.5-asr-streaming-0.6b`. No revision is pinned: weights are fetched at first start via `from_pretrained` | grep, file read |
 | Launch commands | Partly: Parakeet default is `python parakeet_relay.py` in the Dockerfile; the staging launcher `benchmarks/results/phase7d/start_platform_relay.py` sets `STT_ENGINE=eou120m` and `STT_REFINE_ENGINE=nemotron`. Worker launch commands appear only in docs (`stream_worker.py --port 8780` / `8781`; `canary_worker.py --port 8781`) | docs, launcher |
 
-CI (`.github/workflows/ci.yml`, `images` job) fetches `Harshith-snypar05/whisper.cpp` with no `ref:`, so it builds whatever the fork's default branch is that day, not `231638a`. The relay image build is therefore **not reproducible** even for the Parakeet path.
+CI (`.github/workflows/ci.yml`, `images` job) fetches `Harshith-snypar05/whisper.cpp` with no `ref:`, so it builds whatever the fork's default branch is that day, not `231638a`. The relay image build is therefore **not reproducible** even for the Parakeet path. The build itself does work in CI: the `images` job built the relay image successfully in runs 47149890445 and 47156416179.
 
 ## 2. Which path do customers use? The docs disagree
 

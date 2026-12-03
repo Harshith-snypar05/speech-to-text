@@ -1,6 +1,6 @@
 # Phase 0 — `personal_limit` investigation (read-only)
 
-Status: DRAFT, uncommitted. Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03.
+Status: DRAFT (first committed in `0adae4f`). Baseline `reliability-refactor` @ `a46c582`. Date 2026-12-03.
 Scope: analysis only. Enforcement was **not** re-enabled, no production code was changed, no database was touched. A throwaway reproduction script ran against an in-memory `mongomock` database from the session scratchpad, outside the repo.
 Evidence labels: VERIFIED (read or ran it), DOC-CLAIM, UNVERIFIED, ABSENT.
 
