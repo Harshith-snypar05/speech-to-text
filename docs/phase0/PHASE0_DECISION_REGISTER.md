@@ -1,6 +1,6 @@
 # Phase 0 — Decision register and evidence record
 
-Status of this document: DRAFT. First committed and pushed as `0adae4f` (docs only). Section 1 and section 1a were updated afterwards to record the GitHub CI results; that update is a separate docs-only commit and needs its own approval.
+Status of this document: DRAFT. First committed and pushed as `0adae4f` (docs only). Section 1 and section 1a were updated afterwards to record the GitHub CI results; that update is a separate docs-only commit on top of `38ddb65`, committed locally and not yet pushed (a push needs its own approval).
 Date: 2026-12-03.
 
 ## 1. Evidence record (code state all evidence refers to)
@@ -12,7 +12,7 @@ Date: 2026-12-03.
 | Baseline commit | `a46c582642522f63250f96285a6fb15a2a8d6a08` | equals `origin/reliability-refactor`; all Phase 0 evidence below was gathered at this commit |
 | Commits after the baseline | `c2d2773` (`test(app): make Flutter tests reproducible; pin CI to Flutter 3.44.6`; owner-approved, Flutter-only: `ci.yml`, `pubspec.lock`, the panel render test and `test/fixtures/fonts/`), `0adae4f` (12 new files under `docs/phase0/`, docs only) and `38ddb65` (`fix(relay): declare mongomock test dependency`; one line in `relays_phase7c/requirements.txt`). HEAD is `38ddb65`, equal to `origin/reliability-refactor` | `git log`, 2026-12-03 |
 | Working tree | Clean at `38ddb65` before this update; this update changes only files under `docs/phase0/` | `git status --short`, 2026-12-03 |
-| Committed | `docs/phase0/` was first committed in `0adae4f`. The CI-record update to these files is **not committed** and needs separate approval | — |
+| Committed | `docs/phase0/` was first committed in `0adae4f`. The CI-record update to these files is a separate docs-only commit on top of `38ddb65`, committed locally with the owner's approval; its push is not yet approved | — |
 | Pushed | `c2d2773`, `0adae4f` and `38ddb65` are on `origin/reliability-refactor`. GitHub CI has been observed on `0adae4f` and `38ddb65` (section 1a). The CI-record update is not pushed; a push needs separate approval | — |
 | Side effects during checks | Before `c2d2773`, `flutter pub get` modified `st_transcribe_app/pubspec.lock` and I restored it each time. The owner then approved regenerating it under Flutter 3.44.6; that regenerated lock is part of `c2d2773` | git status |
 | Web build | `npm run build` leaves `.next/` locally (ignored build output) | — |
@@ -71,7 +71,7 @@ Source: the public GitHub Actions API (run, job and step conclusions). Job logs 
 | D-12 | WER study | CONFIRMED (owner): approved to plan and prepare | See `PHASE0_WER_STUDY_PLAN.md`. No dataset purchase or external cost without approval | Owner |
 | D-13 | AWS resources | CONFIRMED (owner): keep for now | No deletion, no new tasks, no AWS changes. AWS credentials not assumed. Inventory in `PHASE0_AWS_RESOURCE_INVENTORY.md` | Owner |
 | D-14 | Phase 0 closure | CONFIRMED (owner): not closed, Phase 1 not started | See `PHASE0_GAP_CHECKLIST.md` | Owner |
-| D-15 | Execution restrictions | CONFIRMED (owner) | No Phase 1 work, no production code or infra changes, no destructive DB ops, no AWS deletion, no billing change, no commit or push. Docs and ADR drafts only (originally uncommitted; see the update at the end of this cell). **Stays in force until the owner explicitly approves a documentation-only commit of `docs/phase0/`** (no application code, dependency, configuration or unrelated files; push needs separate approval). Atlas is also frozen: no tier, backup, region, migration or configuration change (D-16). **Update 2026-12-03:** the owner approved the Flutter-only commit `c2d2773`, the docs-only commit `0adae4f` and a push of both; the owner then approved the one-line relay requirements commit `38ddb65` and its push. Every other commit or push, including the CI-record update to these docs, still needs its own approval | Owner |
+| D-15 | Execution restrictions | CONFIRMED (owner) | No Phase 1 work, no production code or infra changes, no destructive DB ops, no AWS deletion, no billing change, no commit or push. Docs and ADR drafts only (originally uncommitted; see the update at the end of this cell). **Stays in force until the owner explicitly approves a documentation-only commit of `docs/phase0/`** (no application code, dependency, configuration or unrelated files; push needs separate approval). Atlas is also frozen: no tier, backup, region, migration or configuration change (D-16). **Update 2026-12-03:** the owner approved the Flutter-only commit `c2d2773`, the docs-only commit `0adae4f` and a push of both; the owner then approved the one-line relay requirements commit `38ddb65` and its push. The CI-record update to these docs was approved as a local commit only; its push, and every other commit or push, still needs its own approval | Owner |
 
 ## 4. Newly found issues needing an owner decision
 
