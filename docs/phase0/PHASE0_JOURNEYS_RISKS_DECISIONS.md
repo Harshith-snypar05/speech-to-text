@@ -80,11 +80,11 @@ Phase 0 is therefore **not closed**. Phase 1 scope should not expand until the o
 
 ## 6. Decisions needed from the user
 
-**Historical list, superseded by `PHASE0_DECISION_REGISTER.md` (D-01 to D-16, N-01 to N-14).** Items 2, 3 and 5 below are settled or reframed and are not current open decisions: billing is on hold (item 2); AWS resources are kept for now, with nothing changed (item 5); and the owner's direction is to continue self-hosted ASR for controlled testing with no production infrastructure commitment (item 3). Current open items are in the register: Atlas tier, backups (D-16), data region (D-08), and the customer-facing ASR path (N-07).
+**Historical list, superseded by `PHASE0_DECISION_REGISTER.md` (D-01 to D-17, N-01 to N-14).** Items 2, 3 and 5 below are settled or reframed and are not current open decisions: billing is on hold (item 2); AWS resources are kept for now, with nothing changed (item 5); and the owner's direction is to continue self-hosted ASR for controlled testing with no production infrastructure commitment (item 3). Current open items are in the register: Atlas tier, backups (D-16), data region (D-08), and the readiness of the customer-facing ASR path (N-07; the architecture itself was selected by the owner on 2026-12-04, D-17).
 
 1. Launch scope: languages, pricing/currency/tax, retention default, sharing default, data region/subprocessors.
 2. ~~Primary payment provider (Stripe vs Cashfree).~~ Superseded: billing ON HOLD (D-01).
-3. ~~ASR direction: Fargate vs hosted API.~~ Superseded: self-hosted ASR continues for controlled testing, no production infrastructure commitment. Still open: which ASR path the customer uses (N-07, ADR-004).
+3. ~~ASR direction: Fargate vs hosted API.~~ Superseded: self-hosted ASR continues for controlled testing, no production infrastructure commitment. **Update 2026-12-04:** the customer ASR architecture is now selected by the owner (D-17: Parakeet TDT v2 plus Canary Qwen 2.5B refinement). Still open: reproducibility, model provenance, accuracy and latency validation, deployment configuration and infrastructure readiness for it (N-07, ADR-004).
 4. Whether to commission the human items: user interviews and workflow observation.
 5. ~~AWS cleanup: keep or delete the benchmark resources.~~ Superseded: owner keeps AWS for now; nothing was touched or queried in this pass.
 6. Whether to approve or loosen the provisional latency thresholds.
