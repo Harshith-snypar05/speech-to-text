@@ -252,13 +252,25 @@ class TranscriptionClient {
     await _connect(_generation, isInitial: false);
   }
 
-  Future<void> stop() async {
+  Future<void>? _stopping;
+  bool _disposed = false;
+
+  /// Ends the session: stops the mic, then closes the socket so the server sees the speaker leave. Safe to call more
+  /// than once or while a stop is already running (callers share the one in-flight stop).
+  Future<void> stop() => _stopping ??= _stopOnce().whenComplete(() => _stopping = null);
+
+  Future<void> _stopOnce() async {
     _userStopped = true;
     _paused = false;
     _generation++; // invalidate any in-flight retry/connect attempt
     await _audioSub?.cancel();
     _audioSub = null;
-    if (await _recorder.isRecording() || await _recorder.isPaused()) await _recorder.stop();
+    try {
+      if (await _recorder.isRecording() || await _recorder.isPaused()) await _recorder.stop();
+    } catch (_) {
+      // The mic is already gone. That must never stop the socket below from closing, or the session
+      // stays open on the server with nobody speaking.
+    }
     // Grace period: only if an utterance is genuinely mid-flight. Closing
     // instantly would race the relay's pause-triggered flush and lose the
     // speaker's own last sentence (it still reaches viewers via broadcast,
@@ -272,14 +284,32 @@ class TranscriptionClient {
       await sub.cancel();
     }
     await _socketSub?.cancel();
-    await _channel?.sink.close();
+    _socketSub = null;
+    try {
+      await _channel?.sink.close();
+    } catch (_) {
+      // already closed
+    }
     _channel = null;
     _setStatus(ConnectionStatus.stopped);
   }
 
-  void dispose() {
-    stop();
-    _recorder.dispose();
+  /// Releases the client. The session is ended first (mic stopped, socket closed) and only then are the recorder and
+  /// the streams torn down: disposing the recorder while the stop was still running made `stop()` throw before it
+  /// reached the socket, leaving the session open on the server (Back pressed during a recording).
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    try {
+      await stop();
+    } catch (_) {
+      // nothing more to release on that path
+    }
+    try {
+      await _recorder.dispose();
+    } catch (_) {
+      // already disposed
+    }
     _textController.close();
     _partialController.close();
     _refineController.close();

@@ -209,6 +209,11 @@ class PlatformApi {
   static Future<SessionItem> session(String id) async =>
       SessionItem.fromJson(await _call('GET', '/v1/sessions/${Uri.encodeComponent(id)}') as Map<String, dynamic>);
 
+  /// Replaces the saved text of a finished session with the edited lines (the API trims, drops blanks and validates).
+  /// Returns the session as saved, with its transcript.
+  static Future<SessionItem> saveTranscript(String id, List<String> lines) async => SessionItem.fromJson(
+      await _call('PUT', '/v1/sessions/${Uri.encodeComponent(id)}/transcript', body: {'lines': lines}) as Map<String, dynamic>);
+
   static Future<SessionItem> share(String id) async =>
       SessionItem.fromJson(await _call('POST', '/v1/sessions/${Uri.encodeComponent(id)}/share') as Map<String, dynamic>);
 

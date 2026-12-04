@@ -99,6 +99,11 @@ class _SessionScreenState extends State<SessionScreen>
     });
     try {
       await client.start();
+      if (!mounted) {
+        // Back was pressed while connecting: nobody is left to end this session, so end it here.
+        await client.dispose();
+        return;
+      }
       setState(() {
         _client = client;
         _recording = true;
@@ -106,6 +111,10 @@ class _SessionScreenState extends State<SessionScreen>
       });
       if (AppSettings.preventAutoLock.value) WakelockPlus.enable().catchError((_) {});
     } catch (e) {
+      if (!mounted) {
+        await client.dispose();
+        return;
+      }
       setState(() {
         _error = client.status == ConnectionStatus.backendUnavailable
             ? 'Could not reach the transcription server. Check your connection and try again.'
@@ -164,6 +173,31 @@ class _SessionScreenState extends State<SessionScreen>
     if (mounted) Navigator.of(context).pop();
   }
 
+  /// Back while a recording is running must not abandon it (the mic stops with the screen, but the session would stay
+  /// open on the server and the transcript would be lost). Ask first; leaving ends the session properly.
+  Future<void> _confirmLeave() async {
+    final end = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('End this session?'),
+        content: const Text('Recording is still going. Ending it stops the microphone and saves your transcript.'),
+        actions: [
+          TextButton(
+            key: const Key('keep_recording_button'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep recording'),
+          ),
+          FilledButton(
+            key: const Key('confirm_end_session_button'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('End session'),
+          ),
+        ],
+      ),
+    );
+    if (end == true && mounted) await _endSession();
+  }
+
   /// Signed-in accounts share the same backend-tracked link the web app and transcript history use
   /// (`https://host/s/TOKEN`, backed by `POST /v1/sessions/ID/share`) -- the relay already created this
   /// session's row the moment recording started, so the share token works immediately, live or not.
@@ -203,7 +237,12 @@ class _SessionScreenState extends State<SessionScreen>
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_recording,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: Scaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -220,6 +259,7 @@ class _SessionScreenState extends State<SessionScreen>
             _controls(colors),
           ],
         ),
+      ),
       ),
     );
   }
