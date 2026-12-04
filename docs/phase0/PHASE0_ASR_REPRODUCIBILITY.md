@@ -93,3 +93,23 @@ Nothing was run, started, copied or modified. The file was read in full and file
 6. **Launch scripts still missing.** No tracked or located script starts `stream_worker.py` with its arguments; the docs give only `stream_worker.py --port 8780` / `8781`.
 
 **Status of the EOU 120M + Nemotron path:** source located, secrets-clean, protocol-compatible with the relay, but untracked, unpinned and not shown to be the version that produced any benchmark or the version a customer path would use. Customer path choice remains an owner decision (D-09, N-07). No change to the repo has been made; adding the file to `asr_worker/` needs separate approval.
+
+## Addendum 2026-12-03 (read-only; nothing run, nothing added to the repo)
+
+**Corrections and additions to the findings above**
+- **Staging identity stays UNVERIFIED.** The compiled cache next to the located worker records an earlier source of 10,541 bytes (timestamp 11-10 00:04). The file now present is 12,012 bytes (11-10 14:25), SHA-256 `EA4A96ED...F922`. The `tail_hold` `worker.log` starts at 08:45, so the file changed after that compile and cannot be tied to the log. This refines finding 3: the file is consistent with the docs but is not shown to be the version that produced any benchmark.
+- **`multitalker` is advertised configuration only.** The relay lists it in `MODELS` and a comment names the worker, but the located worker has no such entry and would answer `unknown model multitalker`. Treat it as unsupported until the owner shows otherwise. This narrows finding 2 (an older worker is no longer the only explanation, but it remains possible).
+
+**Native ASR test coverage (N-11)**
+- 13 relay skips is the reported local count: 1 in the CLI tests and 12 in `test_phase7_asr`.
+- 15 CI skips is INFERRED only. CI logs were not read for it.
+- The local pass or fail of the 2 native `test_engines` model-loading tests is UNKNOWN; they were not run.
+- The fixture WAV files were never committed to Git and are absent locally.
+- Phase 0 treatment: record the gap and use a manual pre-release gate. Fixture regeneration and running the 2 native tests are not approved.
+
+**Offline comparison plan (approved as a plan only; nothing has been run)**
+Running models or benchmarks, installing or changing dependencies, buying a dataset or any other spend, and adding the worker to Git are NOT approved. Read-only reuse of `asr_venv` is approved in principle. Conditions on the plan:
+1. The Svarah first pass measures accent accuracy only. It makes no claim about noise, vocabulary or Android-microphone behaviour.
+2. All arms use the same fixed manifest, references and text normalization.
+3. EOU and Nemotron results must cite the worker SHA `EA4A96ED...F922` and state that the staging identity is unverified.
+4. Latency is reported from audio submission and, separately, from audio capture. The two are never mixed.

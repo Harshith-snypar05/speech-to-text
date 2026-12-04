@@ -3,7 +3,7 @@
 Companion to `PHASE0_CURRENT_STATE_INVENTORY.md`. Same evidence labels (VERIFIED / DOC-CLAIM / UNVERIFIED / ABSENT).
 Date: 2026-12-03. No schedule or duration estimates, per the spec.
 
-**Older, first-pass document.** The current authority is `PHASE0_DECISION_REGISTER.md` (decisions D-01 to D-16, issues N-01 to N-10) and `PHASE0_GAP_CHECKLIST.md` (closure items and exit gate). Where this file disagrees with them, they win.
+**Older, first-pass document.** The current authority is `PHASE0_DECISION_REGISTER.md` (decisions D-01 to D-16, issues N-01 to N-14) and `PHASE0_GAP_CHECKLIST.md` (closure items and exit gate). Where this file disagrees with them, they win.
 
 ## 1. End-to-end journeys
 
@@ -14,11 +14,11 @@ Date: 2026-12-03. No schedule or duration estimates, per the spec.
 | Reconnect | Reconnect-related code exists in relay and clients | Semantics unverified; Android network switching NOT TESTED (DOC-CLAIM) |
 | Finalisation | Close 1000, final usage report, transcript saved | No post-processing stage (summary, diarisation, cleanup) |
 | History | `GET /v1/sessions`, detail, rename, delete | No search, no tags, no folders |
-| Sharing | Owner enables token link; viewer polls `GET /v1/shared/{token}`; owner disables | Token is 128-bit random (VERIFIED, `secrets.token_urlsafe(16)`). Enabling share requires a verified user; disabling does not. No per-share expiry, no permission levels, no access log |
+| Sharing | Owner enables token link; viewer polls `GET /v1/shared/{token}`; owner disables | Token is 128-bit random (VERIFIED, `secrets.token_urlsafe(16)`). Enabling share requires a verified user; disabling does not. No per-share expiry, no permission levels, no access log. **Correction 2026-12-03:** this describes the REST path. The relay viewer websocket checks only the session id and an optional code, ignores share state and deletion, and replays from relay SQLite (N-13); no confirmation is shown when sharing is turned on |
 | Export | `.txt` on web; "Download" on Flutter | No PDF/DOCX/SRT; no integrations |
 | Subscription | `/v1/plans`, `/billing/checkout`, retry-payment, cancel/resume, webhooks for Stripe and Cashfree | Sandbox only; live provider run not done; price/currency/tax not approved |
 | Cancellation | `POST /v1/subscription/cancel` and `/resume` (VERIFIED) | Behaviour at period end per DOC-CLAIM only |
-| Deletion | `DELETE /v1/me` with password; tombstone-first cascade, recovery sweep, documented in `docs/architecture/ACCOUNT_DELETION.md`; tests exist | Paid plan must be cancelled first. Backups: no active Atlas backup configuration is reported (owner). Whether **previously taken snapshots still exist is unverified**, so it is not known whether deleted data survives in any snapshot, and restore capability is unconfirmed. If backups are enabled later, retention must be reconciled with deletion `[LEGAL]` (see `PHASE0_ATLAS_REGION_AND_BACKUP.md`). Retention policy is a draft needing legal review |
+| Deletion | `DELETE /v1/me` with password; tombstone-first cascade, recovery sweep, documented in `docs/architecture/ACCOUNT_DELETION.md`; tests exist | Paid plan must be cancelled first. Backups: no active Atlas backup configuration is reported (owner). Whether **previously taken snapshots still exist is unverified**, so it is not known whether deleted data survives in any snapshot, and restore capability is unconfirmed. If backups are enabled later, retention must be reconciled with deletion `[LEGAL]` (see `PHASE0_ATLAS_REGION_AND_BACKUP.md`). Retention policy is a draft needing legal review. **Added 2026-12-03:** the cascade excludes `payments`, `feedback`, `email_deliveries`, `throttle` and `provider_events`; the relay SQLite has no owner column and is never pruned (N-12). Findings only, nothing remediated |
 
 ## 2. Security, consent and privacy review (repo-side only)
 
@@ -80,7 +80,7 @@ Phase 0 is therefore **not closed**. Phase 1 scope should not expand until the o
 
 ## 6. Decisions needed from the user
 
-**Historical list, superseded by `PHASE0_DECISION_REGISTER.md` (D-01 to D-16, N-01 to N-10).** Items 2, 3 and 5 below are settled or reframed and are not current open decisions: billing is on hold (item 2); AWS resources are kept for now, with nothing changed (item 5); and the owner's direction is to continue self-hosted ASR for controlled testing with no production infrastructure commitment (item 3). Current open items are in the register: Atlas tier, backups (D-16), data region (D-08), and the customer-facing ASR path (N-07).
+**Historical list, superseded by `PHASE0_DECISION_REGISTER.md` (D-01 to D-16, N-01 to N-14).** Items 2, 3 and 5 below are settled or reframed and are not current open decisions: billing is on hold (item 2); AWS resources are kept for now, with nothing changed (item 5); and the owner's direction is to continue self-hosted ASR for controlled testing with no production infrastructure commitment (item 3). Current open items are in the register: Atlas tier, backups (D-16), data region (D-08), and the customer-facing ASR path (N-07).
 
 1. Launch scope: languages, pricing/currency/tax, retention default, sharing default, data region/subprocessors.
 2. ~~Primary payment provider (Stripe vs Cashfree).~~ Superseded: billing ON HOLD (D-01).

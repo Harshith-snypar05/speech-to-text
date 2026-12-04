@@ -128,3 +128,12 @@ For the affected account only; no credentials or transcript text involved:
 ## 12. Gate to re-enable
 
 Enforcement should come back only when: the root cause is confirmed or the fix makes the counter provably single-sourced; the four tests are unskipped and passing; the kill switch exists; the denial payload carries the numbers; and the owner approves. Until then it stays off and user-facing copy must not promise that a personal limit works.
+
+## 13. Status update 2026-12-03 (read-only checks; nothing run against data)
+
+- **No historical process evidence.** Every python, node and ngrok process on the machine started on 2026-12-03 after the 12:59 boot, so what the staging API ran on 11-26 cannot be observed.
+- **No log evidence.** The only API log, `scriptliv_api/logs/api.out`, was last written on 11-10, 16 days before the 11-26 block.
+- **Root cause stays UNPROVEN.** Hypothesis 1 (the block ran on code without `d324c1e`) can be neither confirmed nor disproven. No hypothesis in §6 is confirmed or ruled out.
+- **Queries Q1 to Q5 (§11)** are approved in scope but must be run by an authorized operator. Rules: masked user id; results shared in chat only; no connection strings, credentials or emails. I have no database access and did not run them. Items 5 and 6 of §11 (process start time versus commit time, API logs) are the checks done above, with the result stated here.
+- **No fix is approved.** The §9 proposal and any "defense-in-depth" change remain proposals only, and enforcement stays off.
+- **Denial observability gap unchanged.** A denied request carries no used or limit numbers and nothing is logged, so a repeat of the 11-26 block could not be diagnosed after the fact (§7, §12).

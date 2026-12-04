@@ -122,7 +122,11 @@ Consequences of each:
 | 8 | Region loss / DR | One region, no cross-region replica or snapshot copy. Acceptable for V1 only if the owner accepts the risk in writing | derived |
 | 9 | No export alternative exists | The repo contains no `mongodump` script or scheduled logical export | REPO (absence) |
 | 10 | Docs contradict the topology | `docs/architecture/ACCOUNT_DELETION.md` and ADR-002 assume no replica set and no multi-document transactions. The owner reports a 3-node replica set, so transactions are technically available (a deletion cascade could use them). Reconcile the docs; do not change code in Phase 0 | REPO + OWNER |
-| 11 | Sessions/transcripts in the relay SQLite file are a second, unreplicated copy | The relay's `data/transcripts.db` is local disk; on a laptop or an ephemeral task it is lost with the host. Mongo is a mirror, not the primary | REPO |
+| 11 | Sessions/transcripts in the relay SQLite file are a second, unreplicated copy | The relay's `data/transcripts.db` is local disk; on a laptop or an ephemeral task it is lost with the host. Mongo is a mirror, not the primary | REPO (see gap 13 for the container detail) |
+| 12 | **Public backup claim is unsupported** | `scriptliv_web/app/(marketing)/delete-data/page.tsx:53` states "Backups of our database are overwritten on their normal cycle". With backups reported inactive and no retention policy (gap 6), the sentence describes a cycle nobody has configured or verified. Public wording change is `[LEGAL]` and is not made here | REPO + OWNER |
+| 13 | **Relay SQLite durability in containers** | `deploy/docker-compose.yml` mounts only `./models:/srv/whisper.cpp/models:ro` for the relay, and `relays_phase7c/Dockerfile` has no `VOLUME`. `transcripts.db` sits under `relays_phase7c/data/` (relative to the code), so it is likely lost when the container is recreated. Read from files; not run, not tested on a deployment. The relay copy is also not covered by account deletion (N-12) and has no owner column | REPO (VERIFIED by file read; not run) |
+| 14 | **Backup retention versus deletion, and the Search copy** | Deleted accounts and transcripts would persist in any snapshot until it expires (gap 6). The Search index (created outside the repo, definition unknown) holds a derived copy of transcript text; whether and how it follows deletes is unverified | derived; OWNER |
+| 15 | **TTL coverage is minimal** | The only TTL indexes in the repo are `throttle.expires_at` and `email_tokens.expires_dt` (`db.py`). No TTL or pruning exists for `email_deliveries`, `provider_events`, `feedback` or the relay SQLite. Retention decisions are pending (N-12) | REPO |
 
 ## 7. Additional backup cost (item 7) — no purchase made
 
@@ -171,5 +175,7 @@ Cost that I am **not** claiming: no figure in this section is a quote, and none 
 | O-7 | Confirm which Mongo databases exist (`scriptliv`, `scriptliv_staging`) and that no live customer data sits in them | DR scope |
 
 ## 10. What was not done
+
+**Amendment 2026-12-04 (repo read only).** Gaps 12 to 15 were added from reading `deploy/docker-compose.yml`, the relay Dockerfile, `db.py`, `(marketing)/delete-data/page.tsx` and the account-deletion code. Still no Atlas or AWS call, no backup activation, no config change and no spend. The Atlas decisions in §9 stay "Pending — Owner Decision" and Atlas is unchanged. Phase 0 exit gate 7 cannot be met without an owner decision or a documented risk acceptance (D-16, N-14).
 
 No Atlas or AWS API call; no `mongodump`; no `$listSearchIndexes`; no latency test; no pricing quote; no `aws login`. Docker was also down, so no image was built. Every cost and tier statement above is therefore an inference from the owner brief and public documentation, not a reading of the account.
