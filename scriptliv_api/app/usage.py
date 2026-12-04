@@ -207,9 +207,15 @@ def _spread_minutes(db, user_id, session_id, prev_cum, delta, now):
         left -= take
 
 
-def record(db, user_id: str, session_id: str, cumulative_seconds: float, now: float | None = None, final: bool = False) -> dict:
-    """Apply a cumulative speaker-seconds report for one session. Idempotent; returns what was applied."""
+def record(db, user_id: str, session_id: str, cumulative_seconds: float, now: float | None = None, final: bool = False,
+           close: bool | None = None) -> dict:
+    """Apply a cumulative speaker-seconds report for one session. Idempotent; returns what was applied.
+
+    `final` means the closing report: the total is rounded up. `close` (default: same as `final`) is whether this report also
+    ends the session. A closing report from a superseded connection passes close=False so it bills its tail without ending
+    the session its replacement is now serving."""
     now = now or time.time()
+    closing = final if close is None else close
     cum = float(math.ceil(round(cumulative_seconds, 3))) if final else float(math.floor(round(cumulative_seconds, 3)))
     cum = max(0.0, cum)
     if is_deleting_uid(db, user_id):
@@ -230,7 +236,7 @@ def record(db, user_id: str, session_id: str, cumulative_seconds: float, now: fl
     none = {"applied_seconds": 0.0, "included": 0.0, "addon": 0.0, "unbilled_overshoot": 0.0}
     if delta <= 0:
         # nothing new to bill, but the report still proves the session is alive (keeps its reservation) or ended
-        db.usage_sessions.update_one({"session_id": session_id}, {"$set": {"last_report_at": now, **({"ended_at": now} if final and row["ended_at"] is None else {})}})
+        db.usage_sessions.update_one({"session_id": session_id}, {"$set": {"last_report_at": now, **({"ended_at": now} if closing and row["ended_at"] is None else {})}})
         return none
     # claim the increase first so a retry can never apply it twice
     claim = db.usage_sessions.update_one({"session_id": session_id, "metered_seconds": prev},
@@ -258,7 +264,7 @@ def record(db, user_id: str, session_id: str, cumulative_seconds: float, now: fl
             db.usage_ledger.insert_one({"user_id": user_id, "session_id": session_id, "seconds": overshoot, "source": "unbilled_overshoot",
                                         "addon_id": None, "period_start": sub["period_start"], "ts": now})
         upd = {"$inc": {"unbilled_overshoot_seconds": overshoot}}
-        if final:
+        if closing:
             upd["$set"] = {"ended_at": now}
         db.usage_sessions.update_one({"session_id": session_id}, upd)
         return {"applied_seconds": delta, "included": 0.0, "addon": 0.0, "unbilled_overshoot": overshoot, "promo": left}
@@ -290,7 +296,7 @@ def record(db, user_id: str, session_id: str, cumulative_seconds: float, now: fl
         db.usage_ledger.insert_one({"user_id": user_id, "session_id": session_id, "seconds": overshoot, "source": "unbilled_overshoot",
                                     "addon_id": None, "period_start": sub["period_start"], "ts": now})
     upd = {"$inc": {"included_seconds": inc, "addon_seconds": add_total, "unbilled_overshoot_seconds": overshoot}}
-    if final:
+    if closing:
         upd["$set"] = {"ended_at": now}
     db.usage_sessions.update_one({"session_id": session_id}, upd)
     return {"applied_seconds": delta, "included": inc, "addon": add_total, "unbilled_overshoot": overshoot}

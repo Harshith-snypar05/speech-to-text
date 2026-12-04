@@ -79,7 +79,8 @@ def test_active_account_start_end_refine_still_work(db):
     M._apply(db, ("refine", SID, 0, "helo", "hello"))
     M._apply(db, ("end", SID, 20.0))
     s = db.sessions.find_one({"session_id": SID})
-    assert s["access_code"] == "ACODE" and s["ended_at"] == 20.0 and s["owner_id"]
+    # the API alone ends an account session (on the closing report of the current connection), so the mirror's end is a no-op
+    assert s["access_code"] == "ACODE" and s["ended_at"] is None and s["owner_id"]
     assert _events(db)[0]["text"] == "hello"
 
 

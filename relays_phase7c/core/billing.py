@@ -22,6 +22,9 @@ REPORT_EVERY_SECONDS = float(os.environ.get("SCRIPTLIV_REPORT_EVERY_SECONDS", "1
 TIMEOUT = 6.0
 FINAL_ATTEMPTS = 3
 FINAL_RETRY_DELAY = 1.0
+# While a speaker connection is open the relay tells the API it is alive at least this often, with or without audio. A paused
+# recording sends no audio and so no usage reports; without this the API could not tell it from a relay that crashed.
+HEARTBEAT_SECONDS = float(os.environ.get("SCRIPTLIV_HEARTBEAT_SECONDS", "30"))
 # If the API cannot be reached for this long while a session runs, the session is stopped instead of continuing
 # unverified (fail closed). It counts from the first FAILED report, so a healthy API, a quiet speaker or sparse audio
 # never trips it.
@@ -70,8 +73,12 @@ class BillingContext:
     The allowance is a hard ceiling on cumulative audio seconds: `take()` is called with every audio chunk BEFORE it is
     sent to the engine and returns how much of it fits. Anything past the ceiling is never processed or billed."""
 
-    def __init__(self, user_id: str, session_id: str, remaining_seconds: int, base_seconds: float = 0.0, session_cap_seconds: float | None = None):
+    def __init__(self, user_id: str, session_id: str, remaining_seconds: int, base_seconds: float = 0.0, session_cap_seconds: float | None = None,
+                 generation: str | None = None):
         self.user_id = user_id
+        self.generation = generation   # which admitted connection this is; echoed on every report so stale ones can be fenced
+        self._heartbeat = None
+        self._last_report_mono = 0.0
         self.session_id = session_id
         # a reconnect to the same session carries on from what the API already billed, so seconds are neither
         # lost nor billed twice
@@ -132,11 +139,33 @@ class BillingContext:
         from . import transcript_store
         transcript_store.block_session(self.session_id)   # purge local rows, refuse every later write for this session
 
+    def start_heartbeat(self) -> None:
+        """Begin reporting liveness for as long as this connection is open (stopped by finish())."""
+        if self._heartbeat is None:
+            self._heartbeat = asyncio.create_task(self._heartbeat_loop())
+
+    async def _heartbeat_loop(self) -> None:
+        while True:
+            await asyncio.sleep(HEARTBEAT_SECONDS)
+            if self.exhausted:
+                continue
+            if _now() - self._last_report_mono < HEARTBEAT_SECONDS / 2:
+                continue   # audio-driven reports are already keeping the API informed
+            if self._inflight is None or self._inflight.done():
+                self._inflight = asyncio.create_task(self._report(False))
+            try:
+                await asyncio.shield(self._inflight)   # finish() cancelling this loop must not cancel a report mid-send
+            except Exception:
+                pass
+
     async def _report(self, final: bool) -> bool:
         at = self.audio_seconds
+        self._last_report_mono = _now()
+        body = {"user_id": self.user_id, "session_id": self.session_id, "cumulative_seconds": at, "final": final}
+        if self.generation:
+            body["generation"] = self.generation
         try:
-            r = await asyncio.to_thread(_post, "/internal/v1/usage", {"user_id": self.user_id, "session_id": self.session_id,
-                                                                       "cumulative_seconds": at, "final": final})
+            r = await asyncio.to_thread(_post, "/internal/v1/usage", body)
             self._reported_at = at
             self._failing_since = None
             if not r.get("allowed", True) and r.get("reason") in ACCOUNT_GONE_REASONS:
@@ -164,6 +193,13 @@ class BillingContext:
             return False
 
     async def finish(self):
+        if self._heartbeat is not None:
+            self._heartbeat.cancel()
+            try:
+                await self._heartbeat
+            except BaseException:   # CancelledError (expected) or a loop error: either way the heartbeat is over
+                pass
+            self._heartbeat = None
         if self._inflight is not None:
             try:
                 await self._inflight

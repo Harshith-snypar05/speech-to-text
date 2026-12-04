@@ -18,7 +18,7 @@ import time
 import numpy as np
 import websockets
 
-from . import transcript_store
+from . import mongo_mirror, transcript_store
 from .billing import NOT_ALLOWED_REASONS, close_params
 from .config import SESSION_MAX_DURATION_SECONDS, SILENCE_RMS_THRESHOLD, SAMPLE_RATE
 from .protocol import final_message, partial_message, refine_message
@@ -135,7 +135,9 @@ async def run_streaming_session(websocket, session_id, engine, registry: Session
         return
 
     read_task = asyncio.create_task(reader())
-    registry.speaker_connected(session_id, access_code)
+    epoch = registry.speaker_connected(session_id, access_code)
+    if billing is not None:
+        billing.start_heartbeat()   # tells the API this session is alive even while the speaker is paused and sends no audio
     logger.info("Streaming speaker connected (session=%s, model=%s)", session_id, engine.model_key)
     try:
         async for message in websocket:
@@ -212,6 +214,10 @@ async def run_streaming_session(websocket, session_id, engine, registry: Session
             except Exception:
                 pass
         if billing is not None:
+            try:
+                await mongo_mirror.drain()   # the closing report ends the session at the API: last utterances must land first
+            except Exception as e:
+                logger.exception("mirror drain failed: %s", e)
             await billing.finish()
-        await registry.speaker_disconnected(session_id)
+        await registry.speaker_disconnected(session_id, epoch)
         logger.info("Streaming speaker disconnected (session=%s)", session_id)

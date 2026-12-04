@@ -14,6 +14,7 @@ window in which an account's relay record can outlive its deletion, apart from a
 re-check (logged at ERROR). The check runs on this background thread, per final utterance, never per audio chunk, and any
 database error drops the write (fail closed). Without the API (staging without accounts) the old behaviour is kept.
 """
+import asyncio
 import logging
 import os
 import queue
@@ -26,6 +27,7 @@ DB_NAME = os.environ.get("MONGODB_DB", "scriptliv")
 _q: "queue.Queue[tuple]" = queue.Queue(maxsize=10000)
 _started = False
 _lock = threading.Lock()
+_pending = 0                           # ops queued or being written; drain() waits for this to reach zero
 _blocked: "dict[str, float]" = {}      # session_id -> when it was refused; bounded, see block_session
 _BLOCKED_MAX = 5000
 
@@ -91,7 +93,12 @@ def _apply(db, op) -> None:
             db.sessions.update_one({"session_id": sid}, {"$set": {"access_code": code, "started_at": ts, "ended_at": None}}, upsert=True)
     elif kind == "end":
         _, sid, ts = op
-        db.sessions.update_one({"session_id": sid}, {"$set": {"ended_at": ts}})
+        if owned:
+            # The API owns `ended_at` for account sessions: it ends them on the closing report of the current connection
+            # only. An end queued by a connection that has since been superseded must not end its replacement.
+            return
+        # first end wins: a duplicate close never moves an end time that is already set
+        db.sessions.update_one({"session_id": sid, "ended_at": None}, {"$set": {"ended_at": ts}})
     elif kind == "refine":
         _, sid, seq, original, refined = op
         db.transcript_events.update_one({"session_id": sid, "seq": seq, "text": original}, {"$set": {"text": refined}})
@@ -126,9 +133,14 @@ def _step(state: dict, op) -> None:
 
 
 def _worker():
+    global _pending
     state: dict = {}
     while True:
-        _step(state, _q.get())
+        op = _q.get()
+        try:
+            _step(state, op)
+        finally:
+            _pending = max(0, _pending - 1)
 
 
 def _put(op):
@@ -139,10 +151,28 @@ def _put(op):
         if not _started:
             threading.Thread(target=_worker, name="mongo-mirror", daemon=True).start()
             _started = True
+    global _pending
+    _pending += 1
     try:
         _q.put_nowait(op)
     except queue.Full:
+        _pending = max(0, _pending - 1)
         logger.warning("MongoDB mirror queue full; dropping write")
+
+
+async def drain(timeout: float = 5.0) -> bool:
+    """Wait until every write queued so far has been attempted (written or dropped). Called before the closing usage
+    report so the API never marks a session ended while its last utterances are still on their way to the database.
+    Bounded: a slow or unreachable cluster costs at most `timeout` seconds, never a hung disconnect. True when drained."""
+    if not enabled():
+        return True
+    deadline = time.monotonic() + timeout
+    while _pending > 0:
+        if time.monotonic() >= deadline:
+            logger.warning("MongoDB mirror: %d write(s) still pending after %.1fs; continuing", _pending, timeout)
+            return False
+        await asyncio.sleep(0.02)
+    return True
 
 
 def start_session(session_id, access_code, reset):

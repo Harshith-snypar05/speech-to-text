@@ -14,7 +14,7 @@ import time
 import websockets
 
 from . import flush_diagnostics as diag
-from . import transcript_store
+from . import mongo_mirror, transcript_store
 from .audio_processor import UtteranceBuffer
 from .billing import close_params
 from .config import BYTES_PER_SAMPLE, FINAL_FLUSH_TIMEOUT_SECONDS, PARTIAL_CYCLE_SECONDS, SAMPLE_RATE, SESSION_MAX_DURATION_SECONDS
@@ -200,7 +200,9 @@ async def run_speaker_session(
                               text_words=0)
 
     partial_task = asyncio.create_task(partial_cycle())
-    registry.speaker_connected(session_id, access_code)
+    epoch = registry.speaker_connected(session_id, access_code)
+    if billing is not None:
+        billing.start_heartbeat()   # tells the API this session is alive even while the speaker is paused and sends no audio
     logger.info(f"Speaker connected (session={session_id})")
     try:
         async for message in websocket:
@@ -251,8 +253,13 @@ async def run_speaker_session(
             logger.exception(f"final flush on disconnect failed: {e}")
         if billing is not None:
             try:
+                # the closing report tells the API the session is over: let the last utterances reach the database first
+                await mongo_mirror.drain()
+            except Exception as e:
+                logger.exception(f"mirror drain failed: {e}")
+            try:
                 await billing.finish()
             except Exception as e:
                 logger.exception(f"final billing finish failed: {e}")
-        await registry.speaker_disconnected(session_id)
+        await registry.speaker_disconnected(session_id, epoch)
         logger.info(f"Speaker disconnected (session={session_id})")

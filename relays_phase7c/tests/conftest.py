@@ -24,6 +24,14 @@ def isolated_transcript_store(monkeypatch):
     monkeypatch.setattr(transcript_store, "_conn", transcript_store._new_connection(":memory:"))
 
 
+@pytest.fixture(autouse=True)
+def no_real_mirror(monkeypatch):
+    """Importing parakeet_relay loads the staging env file into os.environ, which would leave MONGODB_URI set for every later
+    test and make the mirror thread try a real cluster. Unit tests never talk to one; a test that needs the mirror switched
+    on sets MONGODB_URI itself."""
+    monkeypatch.delenv("MONGODB_URI", raising=False)
+
+
 class FakeWebSocket:
     """Minimal stand-in for a websockets ServerConnection: supports the
     async-iteration-until-closed pattern the relay handlers use, plus

@@ -41,6 +41,7 @@ class SessionRegistry:
         self.sessions: dict[str, set] = {}
         self.active_speakers: set[str] = set()
         self.access_codes: dict[str, str] = {}
+        self._speaker_epoch: dict[str, int] = {}   # session_id -> the newest speaker connection's number
         self.max_viewers_per_session = max_viewers_per_session
         self.max_total_connections = max_total_connections
         self._total_connections = 0
@@ -157,17 +158,26 @@ class SessionRegistry:
                 pass
             return
 
-    def speaker_connected(self, session_id: str | None, access_code: str | None = None):
+    def speaker_connected(self, session_id: str | None, access_code: str | None = None) -> int:
+        """Register a speaker connection and return its epoch. A later connection for the same session gets a higher one."""
         if session_id:
+            self._speaker_epoch[session_id] = epoch = self._speaker_epoch.get(session_id, 0) + 1
             self.active_speakers.add(session_id)
             if access_code:
                 self.access_codes[session_id] = access_code
             else:
                 self.access_codes.pop(session_id, None)
             transcript_store.start_session(session_id, access_code)
+            return epoch
+        return 0
 
-    async def speaker_disconnected(self, session_id: str | None):
+    async def speaker_disconnected(self, session_id: str | None, epoch: int | None = None):
+        """End the session for viewers. A connection that has been superseded (its epoch is no longer the newest) is gone
+        but must not end the session its replacement is now serving."""
         if not session_id:
+            return
+        if epoch is not None and self._speaker_epoch.get(session_id) != epoch:
+            logger.info("superseded speaker for %s disconnected; session continues with its replacement", session_id)
             return
         self.active_speakers.discard(session_id)
         self.access_codes.pop(session_id, None)
