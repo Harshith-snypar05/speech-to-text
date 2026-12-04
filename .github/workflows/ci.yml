@@ -60,8 +60,12 @@ jobs:
       - run: docker build -t scriptliv-web scriptliv_web
       # whisper.cpp/ is gitignored here (pushed separately, see .gitignore) -- fetched into place so
       # the relay image's build context (repo root) has it, matching a real deploy's layout.
+      # Pinned to the commit verified (2026-12-04, C-02) as identical between this fork's default
+      # branch and the local dev checkout -- the fork's default branch moves independently of this
+      # repo, so an unpinned ref would make the relay image non-reproducible across CI runs.
       - uses: actions/checkout@v4
         with:
           repository: Harshith-snypar05/whisper.cpp
+          ref: 231638a0717b7822784297e5980965ffcec05810
           path: whisper.cpp
       - run: docker build -f relays_phase7c/Dockerfile -t scriptliv-relay .
