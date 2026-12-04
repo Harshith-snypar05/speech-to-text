@@ -80,6 +80,7 @@ export const api = {
   sessions: (t: string) => request<{ sessions: SessionItem[] }>("/v1/sessions", { token: t }).then((r) => r.sessions),
   session: (t: string, id: string) => request<SessionItem>(`/v1/sessions/${sid(id)}`, { token: t }),
   renameSession: (t: string, id: string, title: string) => request<SessionItem>(`/v1/sessions/${sid(id)}`, { method: "PATCH", token: t, body: { title } }),
+  saveTranscript: (t: string, id: string, lines: string[]) => request<SessionItem>(`/v1/sessions/${sid(id)}/transcript`, { method: "PUT", token: t, body: { lines } }),
   deleteSession: (t: string, id: string) => request<void>(`/v1/sessions/${sid(id)}`, { method: "DELETE", token: t }),
   share: (t: string, id: string) => request<SessionItem>(`/v1/sessions/${sid(id)}/share`, { method: "POST", token: t }),
   unshare: (t: string, id: string) => request<SessionItem>(`/v1/sessions/${sid(id)}/share`, { method: "DELETE", token: t }),

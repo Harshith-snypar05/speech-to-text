@@ -2,11 +2,14 @@
 import { ArrowLeft, Check, Copy, FileText, Link2, Link2Off, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Card, Empty, Notice, Spinner, inputCls } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { download, fmtTime, shareLink } from "@/lib/format";
+import { waitForEnded } from "@/lib/session-settle";
+import { isJustStopped, liveNotice, mergeSession } from "@/lib/session-state";
+import { draftProblem, fromDraft, isDirty, toDraft } from "@/lib/transcript-edit";
 import type { SessionItem } from "@/lib/types";
 
 export default function SessionDetail() {
@@ -20,19 +23,42 @@ export default function SessionDetail() {
   const [title, setTitle] = useState("");
   const [copied, setCopied] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [editingText, setEditingText] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [justStopped, setJustStopped] = useState(false);
+  const editingRef = useRef(false);
+  editingRef.current = editingText;
 
   useEffect(() => {
     if (!token) return;
-    api.session(token, id).then((r) => { setS(r); setTitle(r.title); })
-      .catch((e) => setErr(e instanceof ApiError && e.status === 404 ? "Transcript not found." : "Could not load this transcript."));
+    let cancelled = false;
+    const stopped = isJustStopped(window.location.search);   // sent by the Record page right after Stop
+    setJustStopped(stopped);
+    const load = () => api.session(token, id);
+    load().then(async (r) => {
+      if (cancelled) return;
+      setS(r); setTitle(r.title);
+      if (r.ended_at != null) return;
+      // Just stopped: the relay is still saving the last words. Follow the session until it ends, so the full text shows
+      // and editing unlocks without the user having to reload.
+      setFollowing(true);
+      try {
+        await waitForEnded(load, { isCancelled: () => cancelled, onUpdate: (u) => { if (!editingRef.current) setS(u); } });
+      } catch { /* the page already shows what loaded; the user can reload */ }
+      if (!cancelled) setFollowing(false);
+    }).catch((e) => setErr(e instanceof ApiError && e.status === 404 ? "Transcript not found." : "Could not load this transcript."));
+    return () => { cancelled = true; };
   }, [token, id]);
 
   async function run<T>(fn: () => Promise<T>, ok?: (r: T) => void) {
     setMsg(null);
     try { ok?.(await fn()); } catch (e) { setMsg(e instanceof ApiError ? e.message : "That did not work. Try again."); }
   }
-  const rename = () => run(() => api.renameSession(token!, id, title.trim()), (r) => { setS(r); setEditing(false); });
-  const toggleShare = () => run(() => (s?.sharing ? api.unshare(token!, id) : api.share(token!, id)), (r) => setS(r));
+  const rename = () => run(() => api.renameSession(token!, id, title.trim()), (r) => { setS((p) => mergeSession(p, r)); setEditing(false); });
+  const toggleShare = () => run(() => (s?.sharing ? api.unshare(token!, id) : api.share(token!, id)), (r) => setS((p) => mergeSession(p, r)));
   const remove = () => run(() => api.deleteSession(token!, id), () => router.replace("/app/history"));
   async function copy() {
     if (!s?.share_url) return;
@@ -41,6 +67,16 @@ export default function SessionDetail() {
   }
 
   const lines = s?.transcript ?? [];
+  const live = s?.ended_at == null;
+  const notice = liveNotice(justStopped && following);
+  const dirty = isDirty(lines, draft);
+  const problem = draftProblem(draft);
+  async function saveText() {
+    if (problem || !dirty) return;
+    setSaving(true);
+    await run(() => api.saveTranscript(token!, id, fromDraft(draft)), (r) => { setS(r); setEditingText(false); setSaved(true); });
+    setSaving(false);
+  }
 
   return (
     <div className="space-y-5">
@@ -88,8 +124,26 @@ export default function SessionDetail() {
             )}
           </Card>
 
-          {lines.length === 0 ? <Empty title="No transcript text">Nothing was transcribed in this session.</Empty> : (
+          {lines.length === 0 ? (live && following ? <Notice tone="info" title={notice.title}>{notice.body}</Notice> : <Empty title="No transcript text">Nothing was transcribed in this session.</Empty>) : editingText ? (
             <Card className="space-y-3">
+              <label htmlFor="transcript-edit" className="block text-sm font-medium">Edit transcript</label>
+              <p className="text-xs text-ink-2">One line per spoken passage. Clear a line to remove it. {s.sharing ? "Viewers of your share link will see your edits." : ""}</p>
+              <textarea id="transcript-edit" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} rows={Math.min(24, Math.max(8, draft.split("\n").length + 1))}
+                className="w-full resize-y rounded-2xl border border-line bg-bg/70 p-4 text-[15px] leading-relaxed text-ink outline-none transition-colors focus:border-violet focus:ring-2 focus:ring-[var(--ring)]" />
+              {problem && dirty && <p role="alert" className="text-sm text-error">{problem}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={saveText} disabled={!dirty || !!problem || saving}>{saving ? "Saving..." : "Save changes"}</Button>
+                <Button variant="ghost" disabled={saving} onClick={() => { setEditingText(false); setDraft(toDraft(lines)); setMsg(null); }}>Cancel</Button>
+              </div>
+            </Card>
+          ) : (
+            <Card className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {saved ? <span className="text-xs text-ink-2" role="status">Changes saved</span> : <span />}
+                {live
+                  ? <span className="text-xs text-ink-2" role="status">{notice.status}</span>
+                  : <Button variant="outline" size="sm" onClick={() => { setDraft(toDraft(lines)); setSaved(false); setEditingText(true); }}><Pencil className="size-4" /> Edit text</Button>}
+              </div>
               {lines.map((t, i) => <p key={i} className="leading-relaxed">{t}</p>)}
             </Card>
           )}

@@ -12,6 +12,7 @@ import { fmtDuration, shareLink } from "@/lib/format";
 import { closeNotice, micMessage } from "@/lib/friendly-errors";
 import { useOffer } from "@/lib/offer";
 import { cn } from "@/lib/utils";
+import { stoppedSessionHref } from "@/lib/session-state";
 
 const LABEL: Record<LiveState, { text: string; tone: "neutral" | "success" | "error" | "warning" | "info" | "primary" }> = {
   idle: { text: "Ready", tone: "neutral" },
@@ -213,7 +214,7 @@ export default function RecordPage() {
       <Card className="p-0">
         <div className="flex items-center justify-between border-b border-line px-5 py-3 text-sm font-medium">
           Live transcript
-          {sessionId && state === "stopped" && <Link href={`/app/history/${sessionId}`} className="text-primary">Open in history</Link>}
+          {sessionId && state === "stopped" && <Link href={stoppedSessionHref(sessionId)} className="text-primary">Open in history</Link>}
         </div>
         <div ref={scroller} className="h-72 overflow-auto px-5 py-4" aria-live="polite">
           {finals.length === 0 && !partial && <p className="text-sm text-ink-3">{state === "live" ? "Listening. Start speaking." : "Your transcript appears here."}</p>}
@@ -229,7 +230,7 @@ export default function RecordPage() {
           <dt className="text-ink-2">Segments</dt><dd className="text-right tabular-nums">{finals.length}</dd>
           <dt className="text-ink-2">Screen lock</dt><dd className="text-right">{settings?.prevent_auto_lock ? "Kept awake" : "Normal"}</dd>
         </dl>
-        {sessionId && state === "stopped" && <Link href={`/app/history/${sessionId}`} className="block rounded-full border border-primary/40 px-3 py-2 text-center text-xs font-medium text-primary">Open transcript</Link>}
+        {sessionId && state === "stopped" && <Link href={stoppedSessionHref(sessionId)} className="block rounded-full border border-primary/40 px-3 py-2 text-center text-xs font-medium text-primary">Open transcript</Link>}
       </Card>
       </div>
     </div>
