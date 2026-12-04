@@ -116,6 +116,72 @@ def test_share_link_public_view_and_revoke(client, user, db):
     assert client.get(f"/v1/shared/{tok}").status_code == 404
 
 
+def _gate(client, sid):
+    r = client.post("/internal/v1/sessions/viewable", headers=R, json={"session_id": sid})
+    assert r.status_code == 200
+    return r.json()
+
+
+def _viewable(client, sid):
+    return _gate(client, sid)["viewable"]
+
+
+def test_relay_viewer_gate_generation_changes_on_every_reshare_and_never_leaks_the_token(client, user, db):
+    client.post("/internal/v1/sessions/start", headers=R, json={"token": user["token"], "session_id": "sess-01"})
+    tok1 = client.post("/v1/sessions/sess-01/share", headers=user["h"]).json()["share_url"].rsplit("/", 1)[1]
+    g1 = _gate(client, "sess-01")
+    assert g1["viewable"] is True and g1["generation"] and tok1 not in str(g1)
+    assert _gate(client, "sess-01")["generation"] == g1["generation"]                           # stable while the share stands
+    assert client.post("/v1/sessions/sess-01/share", headers=user["h"]).status_code == 200      # sharing again keeps the token
+    assert _gate(client, "sess-01")["generation"] == g1["generation"]
+    client.delete("/v1/sessions/sess-01/share", headers=user["h"])
+    assert _gate(client, "sess-01") == {"viewable": False, "generation": None}
+    client.post("/v1/sessions/sess-01/share", headers=user["h"])                                # revoke, then share again
+    g2 = _gate(client, "sess-01")
+    assert g2["viewable"] is True and g2["generation"] != g1["generation"]                      # a viewer admitted under g1 is not valid
+
+
+def test_relay_viewer_gate_database_error_is_an_error_never_an_allow(db, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    c = TestClient(app, raise_server_exceptions=False)
+
+    def boom(*a, **k):
+        raise RuntimeError("database down")
+
+    monkeypatch.setattr(type(db.sessions), "find_one", boom)
+    r = c.post("/internal/v1/sessions/viewable", headers=R, json={"session_id": "sess-01"})
+    assert r.status_code == 500 and "viewable" not in r.text
+
+
+def test_relay_viewer_gate_follows_share_state_and_deletion(client, user, db):
+    """The relay asks this before admitting (and while keeping) a viewer, so each way of withdrawing a recording must flip it."""
+    assert client.post("/internal/v1/sessions/viewable", json={"session_id": "sess-01"}).status_code in (401, 403)   # relay secret required
+    assert _viewable(client, "sess-01") is False                                                 # unknown session
+    client.post("/internal/v1/sessions/start", headers=R, json={"token": user["token"], "session_id": "sess-01"})
+    assert _viewable(client, "sess-01") is False                                                 # recorded but never shared
+    client.post("/v1/sessions/sess-01/share", headers=user["h"])
+    assert _viewable(client, "sess-01") is True
+    client.delete("/v1/sessions/sess-01/share", headers=user["h"])
+    assert _viewable(client, "sess-01") is False                                                 # share revoked
+    client.post("/v1/sessions/sess-01/share", headers=user["h"])
+    assert _viewable(client, "sess-01") is True
+    assert client.delete("/v1/sessions/sess-01", headers=user["h"]).status_code == 204
+    assert _viewable(client, "sess-01") is False                                                 # transcript deleted
+
+
+def test_relay_viewer_gate_refuses_a_tombstoned_owner(client, user, db):
+    from bson import ObjectId
+    client.post("/internal/v1/sessions/start", headers=R, json={"token": user["token"], "session_id": "sess-01"})
+    client.post("/v1/sessions/sess-01/share", headers=user["h"])
+    assert _viewable(client, "sess-01") is True
+    db.users.update_one({"_id": ObjectId(user["id"])}, {"$set": {"deleting": True}})
+    assert _viewable(client, "sess-01") is False
+    db.users.delete_one({"_id": ObjectId(user["id"])})                                           # account gone, session row left behind
+    assert _viewable(client, "sess-01") is False
+
+
 def test_cannot_touch_other_users_sessions(client, user):
     client.post("/internal/v1/sessions/start", headers=R, json={"token": user["token"], "session_id": "sess-01"})
     b = client.post("/v1/auth/register", json={"name": "Bo", "email": "bo@example.com", "password": "correct-horse-1"}).json()

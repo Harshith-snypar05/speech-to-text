@@ -1,4 +1,6 @@
 """Speech-relay-only endpoints. Authenticated with a shared secret header; never exposed to browsers/apps."""
+import hashlib
+
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -43,6 +45,27 @@ def start(body: StartIn, db=Depends(db_dep)):
         # the tombstone landed while this request was running: whatever it wrote (session row, reservation) is swept
         return {"allowed": False, "reason": "invalid_token", "remaining_seconds": 0}
     return {**auth, "user_id": uid}
+
+
+class ViewableIn(BaseModel):
+    session_id: str = Field(min_length=6, max_length=64)
+
+
+@router.post("/sessions/viewable")
+def viewable(body: ViewableIn, db=Depends(db_dep)):
+    """Viewer gate for the relay: may a viewer who knows this session id watch it right now?
+
+    Yes only while the session row exists (deleting a transcript removes it), the owner currently has a share link on it
+    (revoking the link unsets the token), and the owner's account is not being deleted or gone. The relay asks on every viewer
+    connect and again while viewers stay connected, so revoking a share or deleting a session takes effect there too.
+
+    `generation` identifies the current share: a digest of the share token, which is unset on revoke and new on every re-share.
+    The relay remembers the generation each viewer was admitted under and drops a viewer whose generation is no longer current,
+    so a viewer admitted before a revoke is not let back in by a later re-share. The token itself never leaves the API.
+    A database error raises (HTTP 500), which the relay treats as "unknown", never as an allow."""
+    s = db.sessions.find_one({"session_id": body.session_id}, {"owner_id": 1, "share_token": 1})
+    ok = bool(s and s.get("share_token") and s.get("owner_id") and not account_deletion.account_unavailable(db, s["owner_id"]))
+    return {"viewable": ok, "generation": hashlib.sha256(s["share_token"].encode()).hexdigest()[:16] if ok else None}
 
 
 class UsageIn(BaseModel):

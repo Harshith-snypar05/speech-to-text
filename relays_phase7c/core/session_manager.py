@@ -5,12 +5,14 @@ read-only. Live broadcast ends the moment the speaker disconnects, but
 the transcript itself (see transcript_store) outlives that -- a viewer
 opening the link later, during or after the session, still gets it.
 """
+import asyncio
 import json
 import logging
+import time
 
 import websockets
 
-from . import transcript_store
+from . import transcript_store, viewer_gate
 from .protocol import ended_message, final_message, is_valid_session_id
 
 logger = logging.getLogger(__name__)
@@ -22,6 +24,7 @@ CLOSE_INVALID_SESSION = 4400
 CLOSE_UNAUTHORIZED = 4401
 CLOSE_FORBIDDEN = 4403
 CLOSE_AT_CAPACITY = 4429
+CLOSE_TRY_AGAIN_LATER = 1013   # standard code: the share state could not be checked right now; a client may retry
 
 
 class SessionRegistry:
@@ -60,6 +63,18 @@ class SessionRegistry:
         if not is_valid_session_id(session_id):
             await websocket.close(code=CLOSE_INVALID_SESSION, reason="missing or malformed session id")
             return
+        generation = None
+        if viewer_gate.enabled():
+            # With accounts, a viewer is admitted only while the owner shares the session (see core/viewer_gate.py), and stays
+            # bound to the share generation they were admitted under. This runs before anything is replayed, so a revoked or
+            # deleted session shows nothing, live or saved. A new viewer's check skips the cache so a revoke counts at once.
+            viewable, generation = await viewer_gate.check(session_id, fresh=True)
+            if viewable is not True:
+                if viewable is False:
+                    await websocket.close(code=CLOSE_UNAUTHORIZED, reason="session is not shared")
+                else:
+                    await websocket.close(code=CLOSE_TRY_AGAIN_LATER, reason="sharing status unavailable")
+                return
         persisted = transcript_store.get_session(session_id)
         # The in-memory code (live session) wins if present; otherwise fall
         # back to the persisted one so a code-protected session still
@@ -96,18 +111,51 @@ class SessionRegistry:
         viewers.add(websocket)
         self._total_connections += 1
         logger.info(f"Viewer joined session {session_id} ({len(viewers)}/{self.max_viewers_per_session})")
+        watcher = asyncio.create_task(self._watch_share(websocket, session_id, generation)) if viewer_gate.enabled() else None
         try:
             async for _ in websocket:
                 pass  # viewers don't send anything; just hold the connection open
         except websockets.exceptions.ConnectionClosed:
             pass
         finally:
+            if watcher is not None:
+                watcher.cancel()
             viewers.discard(websocket)
             self._total_connections -= 1
             if not viewers and session_id not in self.active_speakers:
                 self.sessions.pop(session_id, None)
                 self.access_codes.pop(session_id, None)
             logger.info(f"Viewer left session {session_id}")
+
+    async def _watch_share(self, websocket, session_id: str, admitted_generation: str):
+        """Closes this viewer once the owner stops sharing the session, deletes it, deletes the account, or replaces the share
+        they were admitted under (revoke then re-share: the viewer must reconnect and be admitted again). If the API cannot be
+        reached the viewer is kept for UNVERIFIED_GRACE_SECONDS (a short outage must not drop everyone), then closed."""
+        unknown_since = None
+        while True:
+            await asyncio.sleep(viewer_gate.RECHECK_SECONDS)
+            try:
+                viewable, generation = await viewer_gate.check(session_id)
+            except Exception:
+                # Never let a bug here leave a viewer connected and unwatched: treat it as "could not verify".
+                logger.exception("viewer gate: unexpected error while rechecking %s", session_id)
+                viewable, generation = None, None
+            if viewable is True and generation == admitted_generation:
+                unknown_since = None
+                continue
+            if viewable is None:
+                unknown_since = unknown_since if unknown_since is not None else time.monotonic()
+                if time.monotonic() - unknown_since < viewer_gate.UNVERIFIED_GRACE_SECONDS:
+                    continue
+                code, reason = CLOSE_TRY_AGAIN_LATER, "sharing status unavailable"
+            else:
+                code, reason = CLOSE_UNAUTHORIZED, "session is not shared"
+            logger.info(f"Closing viewer of session {session_id}: {reason}")
+            try:
+                await websocket.close(code=code, reason=reason)
+            except Exception:
+                pass
+            return
 
     def speaker_connected(self, session_id: str | None, access_code: str | None = None):
         if session_id:
