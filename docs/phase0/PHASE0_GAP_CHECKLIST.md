@@ -1,6 +1,6 @@
 # Phase 0 — Outstanding-gap checklist
 
-Draft (first committed in `0adae4f`). Evidence baseline: `reliability-refactor` @ `a46c582`; HEAD `fcacd12` = `origin/reliability-refactor`, all five CI jobs green on it (run 47162403123). Findings added after that checkpoint (rows 14 to 16, updates to rows 1, 5, 6, 7, 13) are uncommitted working-tree edits. Date: 2026-12-04.
+Draft (first committed in `0adae4f`). Evidence baseline (historical): `reliability-refactor` @ `a46c582`. Latest pushed checkpoint at the time of this update: `96177d9` = `origin/reliability-refactor`, all five CI jobs green on it (run 47295179809; the earlier checkpoint `fcacd12` had run 47162403123, also green). The findings added in `96177d9` (rows 14 to 16, updates to rows 1, 5, 6, 7, 13) are committed and pushed. Later docs-only status corrections are recorded by `git log`, not in this line. Date: 2026-12-04.
 Owner's 12 closure items, with state after this pass. States: DONE (evidence gathered), PARTIAL, BLOCKED, HUMAN, OPEN.
 
 | # | Item | State | Findings / next step |
@@ -52,4 +52,4 @@ Owner's 12 closure items, with state after this pass. States: DONE (evidence gat
 | Launch scope agreed | Yes for V1 (D-02, D-03); policies, region and backups still REQUIRES APPROVAL |
 | Baseline measurements exist | Partial: performance/cost (Parakeet path only); no WER, no EOU+Nemotron capacity, no DB latency, no failure-rate data |
 
-Phase 0 documentation was first committed in `0adae4f` and pushed together with the owner-approved Flutter-only commit `c2d2773`; the relay requirements fix `38ddb65` was pushed afterwards. Later docs commits, including `b0ef5e2`, were approved and pushed; `fcacd12` is the pushed checkpoint with CI run 47162403123 green on all five jobs. The findings added on 2026-12-03 and 2026-12-04 are uncommitted working-tree edits awaiting owner review; commit and push each need separate approval. Phase 0 remains open; Phase 1 has not started.
+Phase 0 documentation was first committed in `0adae4f` and pushed together with the owner-approved Flutter-only commit `c2d2773`; the relay requirements fix `38ddb65` was pushed afterwards. Later docs commits, including `b0ef5e2` and `fcacd12` (CI run 47162403123 green on all five jobs), were approved and pushed. The findings added on 2026-12-03 and 2026-12-04 were committed as `96177d9` and pushed with separate owner approvals; CI run 47295179809 on it is green on all five jobs (job and step conclusions only). `96177d9` is the latest pushed checkpoint at the time of this update. Each further commit or push needs its own approval. Phase 0 remains open; Phase 1 has not started.
