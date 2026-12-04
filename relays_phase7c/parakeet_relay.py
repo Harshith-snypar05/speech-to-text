@@ -52,15 +52,15 @@ import os
 import sys
 from pathlib import Path
 
-# Load staging secrets before anything else reads env vars (mirrors run_staging.py for the API).
-# Safe to call unconditionally: uses setdefault so explicit env vars always win.
-_env_file = Path(__file__).resolve().parent.parent / "staging_secrets" / "api.env"
-if _env_file.exists():
-    for _line in _env_file.read_text(encoding="utf8").splitlines():
-        _line = _line.strip()
-        if _line and not _line.startswith("#") and "=" in _line:
-            _k, _v = _line.split("=", 1)
-            os.environ.setdefault(_k.strip(), _v.strip())
+from core.env_file import load_opt_in_env_file
+
+# Importing this module never reads an env file or touches os.environ (tests and
+# benchmarks import it and must not pick up staging credentials). Only when it is
+# started as the relay process, and only if STT_ENV_FILE names a file, are that
+# file's values loaded -- here, before core.config / core.billing read STT_* and
+# SCRIPTLIV_* settings at import. Explicit environment variables always win.
+if __name__ == "__main__":
+    load_opt_in_env_file()
 
 import websockets
 

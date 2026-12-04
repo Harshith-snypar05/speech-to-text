@@ -394,6 +394,6 @@ Open: `/internal/*` on public port; throttles in memory; no pen test; no depende
 ## 11. Run and test
 
 - API: `python run_staging.py` in `scriptliv_api` (reads `staging_secrets/api.env`).
-- Relay: `STT_LISTEN_PORT=8772 python parakeet_relay.py` from `relays_phase7c` (set `STT_MAX_ACTIVE_STREAMS` first for another cap). This is the actual command `start_all.sh` runs; it also starts the API, web, Caddy and ngrok together.
+- Relay: `STT_LISTEN_PORT=8772 python parakeet_relay.py` from `relays_phase7c` (set `STT_MAX_ACTIVE_STREAMS` first for another cap). This is the actual command `start_all.sh` runs; it also starts the API, web, Caddy and ngrok together. The relay and `supervisor.py` read no env file on import; to load one, set `STT_ENV_FILE=<path>` (`start_all.sh` sets it to `staging_secrets/api.env` when that file exists, and `run_staging.py` loads it itself). Explicit environment variables always win.
 - ASR workers (`STT_ENGINE=eou120m` only -- not the default, not started by `start_all.sh`): from `asr_worker` with `asr_venv`, `stream_worker.py --port 8780` / `8781`.
 - Tests: `python -m pytest -q -p no:warnings` in `scriptliv_api` (135 of 136 pass, 1 known pre-existing failure unrelated to recent changes) and `relays_phase7c` (176 of 177 pass, 12 skipped, 1 known pre-existing failure unrelated).

@@ -26,9 +26,9 @@ def isolated_transcript_store(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_real_mirror(monkeypatch):
-    """Importing parakeet_relay loads the staging env file into os.environ, which would leave MONGODB_URI set for every later
-    test and make the mirror thread try a real cluster. Unit tests never talk to one; a test that needs the mirror switched
-    on sets MONGODB_URI itself."""
+    """Second line of defence only. Importing parakeet_relay/supervisor no longer loads any env file (see
+    test_env_isolation.py), but a developer's own shell may export MONGODB_URI, and the mirror thread would then try a
+    real cluster. Unit tests never talk to one; a test that needs the mirror switched on sets MONGODB_URI itself."""
     monkeypatch.delenv("MONGODB_URI", raising=False)
 
 

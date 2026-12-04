@@ -56,7 +56,10 @@ fi
 # ── 3. RELAY  (port 8772) ─────────────────────────────────────────────────────
 echo "🎙  Starting relay (port 8772)..."
 cd "$ROOT/relays_phase7c"
-STT_LISTEN_PORT=8772 "$RELAY_PY" parakeet_relay.py \
+# The relay no longer loads staging_secrets on import; this launcher opts in explicitly.
+RELAY_ENV_FILE=""
+if [ -f "$ROOT/staging_secrets/api.env" ]; then RELAY_ENV_FILE="$ROOT/staging_secrets/api.env"; fi
+STT_ENV_FILE="$RELAY_ENV_FILE" STT_LISTEN_PORT=8772 "$RELAY_PY" parakeet_relay.py \
   > "$LOG_DIR/relay.log" 2>&1 &
 RELAY_PID=$!
 cd "$ROOT"
