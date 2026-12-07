@@ -21,7 +21,7 @@ import websockets
 from . import mongo_mirror, transcript_store
 from .billing import NOT_ALLOWED_REASONS, close_params
 from .config import SESSION_MAX_DURATION_SECONDS, SILENCE_RMS_THRESHOLD, SAMPLE_RATE
-from .protocol import final_message, partial_message, refine_message
+from .protocol import final_message, partial_message, refine_message, unclear_message
 from .session_manager import SessionRegistry
 
 logger = logging.getLogger(__name__)
@@ -49,6 +49,9 @@ async def run_streaming_session(websocket, session_id, engine, registry: Session
     started = time.monotonic()
     words_sent = 0
     seq = 0
+    unclear_seq = 0  # 2026-12-09 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): separate from `seq`, which
+    # only increments on a successful final -- this one increments once per flush-equivalent attempt
+    # regardless of outcome, same role flush_seq plays in core/speaker_session.py.
     silence_s = 0.0
     speech_s = 0.0
     utt_s = 0.0
@@ -96,6 +99,14 @@ async def run_streaming_session(websocket, session_id, engine, registry: Session
                 await send(refine_message(store_seq, original, refined))
         return apply
 
+    async def send_unclear(reason):
+        nonlocal unclear_seq
+        unclear_seq += 1
+        try:
+            await send(unclear_message(unclear_seq, reason))
+        except Exception:
+            pass  # best-effort, same posture as core/speaker_session.py's _finish
+
     async def reader():
         nonlocal words_sent, seq, flush_sent, silence_s, speech_s, utt_s, tail_task, latest_words, utt_pcm
         async for ev in stream.events():
@@ -123,9 +134,15 @@ async def run_streaming_session(websocket, session_id, engine, registry: Session
                         store_seq = transcript_store.record_event(session_id, text)
                     await send(final_message(text))
                     if refiner is not None and store_seq is not None:
-                        refiner.submit(pcm, text, make_refined_handler(store_seq, text))
+                        refiner.submit(pcm, text, make_refined_handler(store_seq, text), job_id=f"{session_id}:{store_seq}")
+                else:
+                    # 2026-12-09 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): previously silent --
+                    # no `else` branch existed here at all, not even an opt-in diagnostic log.
+                    await send_unclear("decode_failed")
             elif kind == "error":
                 logger.error("ASR worker error: %s", ev.get("detail"))
+                # 2026-12-09: previously server-log-only, never reached the client at all.
+                await send_unclear("decode_failed")
 
     try:
         stream = await engine.open_stream()

@@ -24,6 +24,22 @@ def refine_message(seq: int, original: str, refined: str) -> dict:
     return {"type": "refine", "seq": seq, "original": original, "refined": refined}
 
 
+_VALID_UNCLEAR_REASONS = {"too_short", "too_quiet", "decode_failed", "timeout", "connection"}
+
+
+def unclear_message(seq: int, reason: str) -> dict:
+    """Speech was detected but could not be transcribed (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md).
+    Deliberately has no "text" key, matching refine_message's own convention -- a client that predates this
+    message type safely ignores it (falls through to the text/partial branch, finds no "text", returns) rather
+    than crashing or misrendering it as transcript content. `seq` is the same per-session flush-attempt counter
+    already used for diagnostics (never reused across flush attempts), so a reconnecting client can recognize a
+    repeat the same way it already must for finals. `reason` is a closed set so the client never has to parse
+    or guess at internal failure-mode strings."""
+    if reason not in _VALID_UNCLEAR_REASONS:
+        raise ValueError(f"unclear_message: unknown reason {reason!r}, expected one of {sorted(_VALID_UNCLEAR_REASONS)}")
+    return {"type": "unclear", "seq": seq, "reason": reason}
+
+
 def ended_message() -> dict:
     return {"type": "ended"}
 

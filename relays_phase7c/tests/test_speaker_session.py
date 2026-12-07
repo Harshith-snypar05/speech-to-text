@@ -214,13 +214,186 @@ async def test_speaker_connected_and_disconnected_tracked_in_registry():
     assert "registrytest1" not in registry.active_speakers
 
 
+# --- Utterance-loss visibility (2026-12-09, docs/validation/UTTERANCE_RELIABILITY_DESIGN.md) ---------------
+# Pure-function tests for the reason-classification logic, plus a few session-level integration tests
+# confirming the "unclear" event actually reaches the wire for the cases FakeEngine can drive (empty text,
+# exception, not-pending) and is never sent on a successful final. No model, no audio processing beyond the
+# synthetic chunks already used throughout this file.
+
+def test_not_pending_reason_too_short_when_total_duration_below_floor():
+    assert speaker_session_module._not_pending_reason(total_s=0.1, min_utterance_seconds=0.3) == "too_short"
+
+
+def test_not_pending_reason_too_quiet_when_duration_sufficient_but_speech_s_was_not():
+    # has_pending_utterance() already guarantees speech_s < floor by the time this is called; enough total
+    # time passed, so the only explanation left is that RMS classified it as silence throughout.
+    assert speaker_session_module._not_pending_reason(total_s=0.5, min_utterance_seconds=0.3) == "too_quiet"
+
+
+def test_unclear_reason_map_covers_every_non_success_outcome():
+    # every outcome string in the module's own _finish call sites must resolve to one of the 5 documented
+    # reasons -- this guards against a future new outcome silently falling through to the "connection" default
+    # without anyone noticing (not wrong, but worth being deliberate about).
+    expected = {
+        "dropped_expired_in_queue": "timeout",
+        "dropped_timeout_running": "timeout",
+        "dropped_timeout": "timeout",
+        "dropped_cancelled_before_dispatch": "connection",
+        "dropped_cancelled": "connection",
+        "dropped_exception": "decode_failed",
+        "dropped_send_exception": "connection",
+        "dropped_empty_text": "decode_failed",
+    }
+    assert speaker_session_module._UNCLEAR_REASON_MAP == expected
+
+
+async def test_too_short_utterance_sends_unclear_not_final():
+    # Deliberately min_utterance_seconds > max_utterance_seconds: the only way to force a mid-session flush
+    # (boundary=True) while speech_s can never reach the (unreachably high) floor is the hard time cap, which
+    # fires while total_s is still well under that floor -- a real, if contrived, way to exercise this path
+    # with the connection still open (checking ws.sent after disconnect() wouldn't work: disconnect closes the
+    # speaker's own socket first, and send() correctly, silently drops anything sent to an already-closed
+    # socket -- same reason every other test in this file checks payloads before disconnecting, not after).
+    ws = FakeWebSocket()
+    engine = FakeEngine()
+    registry = SessionRegistry()
+    buf = _buf(min_utterance_seconds=10.0, max_utterance_seconds=0.1)
+    task = await _run_until_done(ws, "unclearshort1", engine, buf, registry)
+
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))  # exactly one chunk, at the cap -- one flush only
+    await asyncio.sleep(0.01)
+
+    payloads = _sent_payloads(ws)
+    assert not any(p.get("partial") is False for p in payloads), "no final should be sent"
+    unclear = [p for p in payloads if p.get("type") == "unclear"]
+    assert unclear == [{"type": "unclear", "seq": 1, "reason": "too_short"}]
+
+    ws.disconnect()
+    await task
+
+
+async def test_too_quiet_utterance_sends_unclear_not_final():
+    # min_utterance_seconds stays small and comfortably below max_utterance_seconds, so the hard cap forces a
+    # mid-session flush (connection still open, same reasoning as the too_short test above) once total_s
+    # clears the floor -- while every chunk is quiet enough that speech_s never does.
+    ws = FakeWebSocket()
+    engine = FakeEngine()
+    registry = SessionRegistry()
+    buf = _buf(min_utterance_seconds=0.2, max_utterance_seconds=0.3)
+    task = await _run_until_done(ws, "unclearquiet1", engine, buf, registry)
+
+    for _ in range(4):  # 0.4s total, above the 0.2s floor and the 0.3s cap; every chunk below the RMS threshold
+        ws.feed(make_speech_chunk(amplitude=0.001, seconds=0.1))
+        await asyncio.sleep(0.01)
+
+    payloads = _sent_payloads(ws)
+    assert not any(p.get("partial") is False for p in payloads), "no final should be sent"
+    unclear = [p for p in payloads if p.get("type") == "unclear"]
+    assert unclear == [{"type": "unclear", "seq": 1, "reason": "too_quiet"}]
+
+    ws.disconnect()
+    await task
+
+
+async def test_empty_decode_sends_unclear_with_decode_failed_reason():
+    ws = FakeWebSocket()
+    engine = FakeEngine(final_text="")
+    registry = SessionRegistry()
+    buf = _buf()
+    task = await _run_until_done(ws, "unclearempty1", engine, buf, registry)
+
+    for _ in range(3):
+        ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+        await asyncio.sleep(0.01)
+    for _ in range(4):
+        ws.feed(make_speech_chunk(amplitude=0.001, seconds=0.1))
+        await asyncio.sleep(0.01)
+    await asyncio.sleep(0.05)
+
+    unclear = [p for p in _sent_payloads(ws) if p.get("type") == "unclear"]
+    assert unclear == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+
+    ws.disconnect()
+    await task
+
+
+async def test_engine_exception_sends_unclear_with_decode_failed_reason():
+    ws = FakeWebSocket()
+    engine = FakeEngine(raise_on_final=True)
+    registry = SessionRegistry()
+    buf = _buf()
+    task = await _run_until_done(ws, "unclearexc1", engine, buf, registry)
+
+    for _ in range(3):
+        ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+        await asyncio.sleep(0.01)
+    for _ in range(4):
+        ws.feed(make_speech_chunk(amplitude=0.001, seconds=0.1))
+        await asyncio.sleep(0.01)
+    await asyncio.sleep(0.05)
+
+    unclear = [p for p in _sent_payloads(ws) if p.get("type") == "unclear"]
+    assert unclear == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+
+    ws.disconnect()
+    await task
+
+
+async def test_successful_final_never_sends_unclear():
+    ws = FakeWebSocket()
+    engine = FakeEngine(final_text="this decoded just fine")
+    registry = SessionRegistry()
+    buf = _buf()
+    task = await _run_until_done(ws, "unclearsuccess1", engine, buf, registry)
+
+    for _ in range(3):
+        ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+        await asyncio.sleep(0.01)
+    for _ in range(4):
+        ws.feed(make_speech_chunk(amplitude=0.001, seconds=0.1))
+        await asyncio.sleep(0.01)
+    await asyncio.sleep(0.05)
+
+    payloads = _sent_payloads(ws)
+    assert not any(p.get("type") == "unclear" for p in payloads), "a successful final must never also send unclear"
+    assert [p["text"] for p in payloads if p.get("partial") is False] == ["this decoded just fine"]
+
+    ws.disconnect()
+    await task
+
+
+async def test_unclear_seq_matches_flush_attempt_number_across_multiple_drops():
+    # two dropped utterances in the same session must get two different, increasing seq values -- a
+    # reconnecting client's dedup-by-seq logic depends on this never repeating within one session.
+    ws = FakeWebSocket()
+    engine = FakeEngine(final_text="")
+    registry = SessionRegistry()
+    buf = _buf()
+    task = await _run_until_done(ws, "unclearseq1", engine, buf, registry)
+
+    for _ in range(2):
+        for _ in range(3):
+            ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+            await asyncio.sleep(0.01)
+        for _ in range(4):
+            ws.feed(make_speech_chunk(amplitude=0.001, seconds=0.1))
+            await asyncio.sleep(0.01)
+        await asyncio.sleep(0.05)
+
+    unclear = [p for p in _sent_payloads(ws) if p.get("type") == "unclear"]
+    assert [u["seq"] for u in unclear] == [1, 2]
+
+    ws.disconnect()
+    await task
+
+
 class _FakeRefiner:
     """Records submissions; `fire` runs the refined-text handler the way the real Refiner does after the second pass."""
     def __init__(self):
         self.submitted = []
 
-    def submit(self, pcm, original, on_refined):
-        self.submitted.append((pcm, original, on_refined))
+    def submit(self, pcm, original, on_refined, job_id=None):
+        self.submitted.append((pcm, original, on_refined, job_id))
 
 
 async def test_final_is_submitted_to_refiner_and_refine_is_stored_and_sent():
@@ -240,8 +413,10 @@ async def test_final_is_submitted_to_refiner_and_refine_is_stored_and_sent():
     await asyncio.sleep(0.05)
 
     assert len(refiner.submitted) == 1
-    pcm, original, on_refined = refiner.submitted[0]
+    pcm, original, on_refined, job_id = refiner.submitted[0]
     assert original == "hello wrld" and len(pcm) > 0
+    # 2026-12-09: job_id lets a diagnostic reader correlate a refine-log entry back to this exact session/seq
+    assert job_id == "refinetest1:0"
     # the live final went out first, untouched
     assert [p["text"] for p in _sent_payloads(ws) if p.get("partial") is False] == ["hello wrld"]
 

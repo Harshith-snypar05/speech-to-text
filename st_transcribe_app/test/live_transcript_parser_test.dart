@@ -7,6 +7,7 @@ void main() {
   late List<String> partials;
   late int endedCount;
   late List<String> refines;
+  late List<String> unclears;
 
   void parse(String raw) {
     parser.parse(
@@ -15,6 +16,7 @@ void main() {
       onPartial: partials.add,
       onEnded: () => endedCount++,
       onRefine: (o, r) => refines.add('$o=>$r'),
+      onUnclear: (seq, reason) => unclears.add('$seq:${reason.name}'),
     );
   }
 
@@ -24,6 +26,7 @@ void main() {
     partials = [];
     endedCount = 0;
     refines = [];
+    unclears = [];
   });
 
   test('final message with partial:false triggers onFinal and clears partial', () {
@@ -97,5 +100,50 @@ void main() {
     parse('{"type": "refine", "original": 1, "refined": "b"}');
     expect(refines, isEmpty);
     expect(finals, isEmpty);
+  });
+
+  // --- Utterance-loss visibility (2026-12-09, docs/validation/UTTERANCE_RELIABILITY_DESIGN.md) -----------
+
+  test('unclear message reports seq and reason, never becomes a final or touches the partial', () {
+    parse('{"text": "hello", "partial": true}');
+    parse('{"type": "unclear", "seq": 3, "reason": "too_short"}');
+    expect(unclears, ['3:tooShort']);
+    expect(finals, isEmpty);
+    expect(partials, ['hello']); // the live partial is untouched, same as refine
+  });
+
+  test('unclear message recognizes every documented reason', () {
+    parse('{"type": "unclear", "seq": 1, "reason": "too_short"}');
+    parse('{"type": "unclear", "seq": 2, "reason": "too_quiet"}');
+    parse('{"type": "unclear", "seq": 3, "reason": "decode_failed"}');
+    parse('{"type": "unclear", "seq": 4, "reason": "timeout"}');
+    parse('{"type": "unclear", "seq": 5, "reason": "connection"}');
+    expect(unclears, ['1:tooShort', '2:tooQuiet', '3:decodeFailed', '4:timeout', '5:connection']);
+  });
+
+  test('unclear message with an unrecognized reason still fires with UnclearReason.unknown', () {
+    // forward-compatible: a server adding a new reason the app doesn't know yet must not be dropped silently
+    parse('{"type": "unclear", "seq": 1, "reason": "something_new"}');
+    expect(unclears, ['1:unknown']);
+  });
+
+  test('unclear message missing seq is ignored, not thrown', () {
+    expect(() => parse('{"type": "unclear", "reason": "too_short"}'), returnsNormally);
+    expect(unclears, isEmpty);
+  });
+
+  test('an app without onUnclear support safely ignores the message (pre-existing-client compatibility)', () {
+    // no onUnclear callback wired up at all -- must not throw, must not be misrendered as a final
+    expect(
+      () => parser.parse(
+        '{"type": "unclear", "seq": 1, "reason": "too_short"}',
+        onFinal: finals.add,
+        onPartial: partials.add,
+        onEnded: () => endedCount++,
+      ),
+      returnsNormally,
+    );
+    expect(finals, isEmpty);
+    expect(partials, isEmpty);
   });
 }

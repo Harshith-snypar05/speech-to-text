@@ -47,6 +47,7 @@ class TranscriptionClient {
   final _textController = StreamController<String>.broadcast();
   final _partialController = StreamController<String>.broadcast();
   final _refineController = StreamController<({String original, String refined})>.broadcast();
+  final _unclearController = StreamController<({int seq, UnclearReason reason})>.broadcast();
   final _statusController = StreamController<ConnectionStatus>.broadcast();
   final _levelController = StreamController<double>.broadcast();
   final _parser = LiveTranscriptParser();
@@ -64,6 +65,10 @@ class TranscriptionClient {
 
   /// A refined version of an already delivered line (match it by [original]); lines are never added or removed by it.
   Stream<({String original, String refined})> get onRefine => _refineController.stream;
+
+  /// Speech was detected but could not be transcribed (2026-12-09). Never a final, never transcript text --
+  /// render a distinct, non-editable gap indicator at this point in the transcript.
+  Stream<({int seq, UnclearReason reason})> get onUnclear => _unclearController.stream;
 
   /// The current in-progress utterance, growing word-by-word. Clears
   /// (empty string) right before the matching final lands on [onText].
@@ -193,6 +198,9 @@ class TranscriptionClient {
       onRefine: (original, refined) {
         if (!_refineController.isClosed) _refineController.add((original: original, refined: refined));
       },
+      onUnclear: (seq, reason) {
+        if (!_unclearController.isClosed) _unclearController.add((seq: seq, reason: reason));
+      },
       onPartial: (text) {
         _currentPartial = text;
         if (!_partialController.isClosed) _partialController.add(text);
@@ -313,6 +321,7 @@ class TranscriptionClient {
     _textController.close();
     _partialController.close();
     _refineController.close();
+    _unclearController.close();
     _statusController.close();
     _levelController.close();
   }

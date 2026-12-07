@@ -1,4 +1,4 @@
-import { LiveTranscriptParser } from "./transcript-parser";
+import { LiveTranscriptParser, type UnclearReason } from "./transcript-parser";
 
 /**
  * Live transcription client: browser mic -> AudioWorklet (16 kHz mono PCM16) -> relay WebSocket.
@@ -28,6 +28,9 @@ export interface LiveHandlers {
   onFinal: (text: string) => void;
   /** optional: a refined version of an earlier final (match it by `original`) */
   onRefine?: (original: string, refined: string) => void;
+  /** optional: speech was detected but could not be transcribed (2026-12-09) -- render a distinct, non-editable
+   * gap indicator at this point in the transcript, never as transcript text. */
+  onUnclear?: (seq: number, reason: UnclearReason) => void;
   /** real RMS level 0..1 of the most recent ~100 ms of captured audio */
   onLevel: (rms: number) => void;
 }
@@ -175,6 +178,7 @@ export class LiveClient {
       onPartial: (t) => { this.partial = t; this.h.onPartial(t); },
       onEnded: () => { /* the relay never sends "ended" to the speaker itself */ },
       onRefine: (o, r) => this.h.onRefine?.(o, r),
+      onUnclear: (seq, reason) => this.h.onUnclear?.(seq, reason),
     });
   }
 

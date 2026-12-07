@@ -74,3 +74,50 @@ describe("format", () => {
     expect(partials).toEqual(["hello"]);
   });
 });
+
+// Utterance-loss visibility (2026-12-09, docs/validation/UTTERANCE_RELIABILITY_DESIGN.md)
+describe("LiveTranscriptParser unclear events", () => {
+  it("reports seq and reason, is never a final, and leaves the live partial alone", () => {
+    const p = new LiveTranscriptParser();
+    const unclears: string[] = [];
+    const finals: string[] = [];
+    const partials: string[] = [];
+    const h = { onPartial: (t: string) => partials.push(t), onFinal: (t: string) => finals.push(t), onEnded: () => {}, onUnclear: (seq: number, reason: string) => unclears.push(`${seq}:${reason}`) };
+    p.parse(part("hello"), h);
+    p.parse(JSON.stringify({ type: "unclear", seq: 3, reason: "too_short" }), h);
+    expect(unclears).toEqual(["3:too_short"]);
+    expect(finals).toEqual([]);
+    expect(partials).toEqual(["hello"]);
+  });
+
+  it("recognizes every documented reason", () => {
+    const p = new LiveTranscriptParser();
+    const unclears: string[] = [];
+    const h = { onPartial: () => {}, onFinal: () => {}, onEnded: () => {}, onUnclear: (seq: number, reason: string) => unclears.push(`${seq}:${reason}`) };
+    for (const [i, reason] of ["too_short", "too_quiet", "decode_failed", "timeout", "connection"].entries()) {
+      p.parse(JSON.stringify({ type: "unclear", seq: i, reason }), h);
+    }
+    expect(unclears).toEqual(["0:too_short", "1:too_quiet", "2:decode_failed", "3:timeout", "4:connection"]);
+  });
+
+  it("falls back to 'unknown' for a reason this build doesn't recognize, without dropping the event", () => {
+    const p = new LiveTranscriptParser();
+    const unclears: string[] = [];
+    const h = { onPartial: () => {}, onFinal: () => {}, onEnded: () => {}, onUnclear: (seq: number, reason: string) => unclears.push(`${seq}:${reason}`) };
+    p.parse(JSON.stringify({ type: "unclear", seq: 1, reason: "something_new" }), h);
+    expect(unclears).toEqual(["1:unknown"]);
+  });
+
+  it("ignores an unclear message missing seq, without throwing", () => {
+    const p = new LiveTranscriptParser();
+    const unclears: string[] = [];
+    const h = { onPartial: () => {}, onFinal: () => {}, onEnded: () => {}, onUnclear: (seq: number, reason: string) => unclears.push(`${seq}:${reason}`) };
+    expect(() => p.parse(JSON.stringify({ type: "unclear", reason: "too_short" }), h)).not.toThrow();
+    expect(unclears).toEqual([]);
+  });
+
+  it("a build without onUnclear wired up safely ignores the message", () => {
+    const r = run([JSON.stringify({ type: "unclear", seq: 1, reason: "too_short" })]);
+    expect(r).toEqual({ partials: [], finals: [], ended: 0 });
+  });
+});

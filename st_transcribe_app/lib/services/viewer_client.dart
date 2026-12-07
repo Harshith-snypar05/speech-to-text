@@ -35,6 +35,7 @@ class ViewerClient {
   final _textController = StreamController<String>.broadcast();
   final _partialController = StreamController<String>.broadcast();
   final _refineController = StreamController<({String original, String refined})>.broadcast();
+  final _unclearController = StreamController<({int seq, UnclearReason reason})>.broadcast();
   final _statusController = StreamController<ConnectionStatus>.broadcast();
   final _parser = LiveTranscriptParser();
 
@@ -48,6 +49,10 @@ class ViewerClient {
 
   /// A refined version of an already delivered line (match it by [original]); lines are never added or removed by it.
   Stream<({String original, String refined})> get onRefine => _refineController.stream;
+
+  /// Speech was detected but could not be transcribed (2026-12-09): viewers see the gap too, so a shared
+  /// transcript never appears complete when it isn't.
+  Stream<({int seq, UnclearReason reason})> get onUnclear => _unclearController.stream;
   Stream<String> get onPartial => _partialController.stream;
   Stream<ConnectionStatus> get onStatus => _statusController.stream;
   ConnectionStatus get status => _status;
@@ -110,6 +115,9 @@ class ViewerClient {
       onRefine: (original, refined) {
         if (!_refineController.isClosed) _refineController.add((original: original, refined: refined));
       },
+      onUnclear: (seq, reason) {
+        if (!_unclearController.isClosed) _unclearController.add((seq: seq, reason: reason));
+      },
       onPartial: (text) {
         if (!_partialController.isClosed) _partialController.add(text);
       },
@@ -160,6 +168,7 @@ class ViewerClient {
     _textController.close();
     _partialController.close();
     _refineController.close();
+    _unclearController.close();
     _statusController.close();
   }
 }

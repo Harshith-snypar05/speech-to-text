@@ -1,6 +1,8 @@
+import pytest
+
 from core.protocol import (
     ended_message, final_message, is_valid_access_code, is_valid_session_id,
-    parse_connection_params, partial_message,
+    parse_connection_params, partial_message, unclear_message,
 )
 
 
@@ -24,6 +26,26 @@ def test_final_message_shape():
 
 def test_ended_message_shape():
     assert ended_message() == {"type": "ended"}
+
+
+def test_unclear_message_shape():
+    assert unclear_message(42, "too_short") == {"type": "unclear", "seq": 42, "reason": "too_short"}
+
+
+def test_unclear_message_has_no_text_key():
+    # matching refine_message's own convention: a client that predates this type sees no "text" key, falls
+    # through its text/partial branch, and safely ignores the message instead of rendering it as a transcript line.
+    assert "text" not in unclear_message(1, "timeout")
+
+
+def test_unclear_message_accepts_all_documented_reasons():
+    for reason in ("too_short", "too_quiet", "decode_failed", "timeout", "connection"):
+        assert unclear_message(1, reason)["reason"] == reason
+
+
+def test_unclear_message_rejects_unknown_reason():
+    with pytest.raises(ValueError):
+        unclear_message(1, "made_up_reason")
 
 
 def test_parse_connection_params_speaker_default():

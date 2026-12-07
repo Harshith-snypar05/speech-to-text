@@ -166,3 +166,75 @@ async def test_engine_socket_loss_is_reported_not_a_silent_normal_close():
     await asyncio.wait_for(task, timeout=5)
     assert ws.close_code == 1011 and ws.close_reason == "asr_connection_lost"
     assert any(json.loads(m).get("code") == "asr_connection_lost" for m in ws.sent)
+
+
+# --- Utterance-loss visibility (2026-12-09, docs/validation/UTTERANCE_RELIABILITY_DESIGN.md) ---------------
+# This session type previously had ZERO diagnostic trace for these two paths, not even opt-in -- see the
+# design doc's section 1. No model, no audio processing beyond the synthetic chunks already used above.
+
+async def test_empty_final_from_worker_sends_unclear_not_a_final():
+    ws, eng = FakeWebSocket(), FakeStreamEngine(has_eou=True)
+    task = asyncio.create_task(run_streaming_session(ws, "unclearempty1", eng, SessionRegistry()))
+    await asyncio.sleep(0.02)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await eng.stream.q.put({"type": "final", "text": ""})
+    await asyncio.sleep(0.05)
+
+    payloads = _payloads(ws)
+    assert not any(p.get("partial") is False for p in payloads), "no final should be sent for empty text"
+    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+
+    ws.disconnect()
+    await task
+
+
+async def test_asr_worker_error_event_sends_unclear():
+    ws, eng = FakeWebSocket(), FakeStreamEngine(has_eou=True)
+    task = asyncio.create_task(run_streaming_session(ws, "unclearerr1", eng, SessionRegistry()))
+    await asyncio.sleep(0.02)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await eng.stream.q.put({"type": "error", "detail": "simulated worker error"})
+    await asyncio.sleep(0.05)
+
+    payloads = _payloads(ws)
+    assert not any(p.get("partial") is False for p in payloads)
+    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+
+    ws.disconnect()
+    await task
+
+
+async def test_successful_streaming_final_never_sends_unclear():
+    ws, eng = FakeWebSocket(), FakeStreamEngine(has_eou=True)
+    task = asyncio.create_task(run_streaming_session(ws, "unclearok1", eng, SessionRegistry()))
+    await asyncio.sleep(0.02)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await eng.stream.q.put({"type": "final", "text": "this decoded just fine"})
+    await asyncio.sleep(0.05)
+
+    payloads = _payloads(ws)
+    assert not any(p.get("type") == "unclear" for p in payloads), "a successful final must never also send unclear"
+    assert [p["text"] for p in payloads if p.get("partial") is False] == ["this decoded just fine"]
+
+    ws.disconnect()
+    await task
+
+
+async def test_unclear_seq_increments_independently_of_the_success_seq():
+    # the success-only `seq` counter and the always-incrementing unclear counter must not collide or be
+    # confused -- two drops in the same session must get unclear seq 1, 2, not reuse whatever `seq` holds.
+    ws, eng = FakeWebSocket(), FakeStreamEngine(has_eou=True)
+    task = asyncio.create_task(run_streaming_session(ws, "unclearseq1", eng, SessionRegistry()))
+    await asyncio.sleep(0.02)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await eng.stream.q.put({"type": "final", "text": ""})
+    await asyncio.sleep(0.02)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await eng.stream.q.put({"type": "final", "text": ""})
+    await asyncio.sleep(0.05)
+
+    unclear = [p for p in _payloads(ws) if p.get("type") == "unclear"]
+    assert [u["seq"] for u in unclear] == [1, 2]
+
+    ws.disconnect()
+    await task

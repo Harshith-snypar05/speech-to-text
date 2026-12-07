@@ -19,7 +19,7 @@ from .audio_processor import UtteranceBuffer
 from .billing import close_params
 from .config import BYTES_PER_SAMPLE, FINAL_FLUSH_TIMEOUT_SECONDS, PARTIAL_CYCLE_SECONDS, SAMPLE_RATE, SESSION_MAX_DURATION_SECONDS
 from .scheduler import FinalExpired, JobTicket
-from .protocol import final_message, partial_message, refine_message
+from .protocol import final_message, partial_message, refine_message, unclear_message
 from .session_manager import SessionRegistry
 from engines.base_engine import TranscriptionEngine
 
@@ -48,6 +48,30 @@ def _timeout_outcome(ticket) -> str:
     if ticket.state == "cancelled_before_dispatch":
         return "dropped_cancelled_before_dispatch"
     return "dropped_timeout_running"
+
+
+# 2026-12-09 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): maps internal outcome strings to the small,
+# closed client-facing reason set in protocol.unclear_message. "dropped_not_pending" is handled separately
+# (_not_pending_reason) since distinguishing too_short/too_quiet needs extra context beyond the outcome string.
+_UNCLEAR_REASON_MAP = {
+    "dropped_expired_in_queue": "timeout",
+    "dropped_timeout_running": "timeout",
+    "dropped_timeout": "timeout",
+    "dropped_cancelled_before_dispatch": "connection",
+    "dropped_cancelled": "connection",
+    "dropped_exception": "decode_failed",
+    "dropped_send_exception": "connection",
+    "dropped_empty_text": "decode_failed",
+}
+
+
+def _not_pending_reason(total_s: float, min_utterance_seconds: float) -> str:
+    """Distinguishes "not enough audio arrived at all" (too_short) from "audio arrived but RMS classified
+    most/all of it as silence" (too_quiet) -- has_pending_utterance() already guarantees speech_s was below
+    the floor when this is called, so the only new signal needed is how much total time was buffered. Reads
+    buffer state captured before buffer.take() resets it; does not change MIN_UTTERANCE_SECONDS,
+    SILENCE_RMS_THRESHOLD, or any other threshold value -- only reads existing state to pick a label."""
+    return "too_short" if total_s < min_utterance_seconds else "too_quiet"
 
 
 async def run_speaker_session(
@@ -115,8 +139,21 @@ async def run_speaker_session(
             return "silence_hang"
         return "forced_cap"
 
-    def _finish(rec, outcome, **kw):
+    async def _finish(rec, outcome, *, unclear_reason=None, **kw):
         diag.flush_finish(rec, outcome, **kw)
+        # 2026-12-09 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): every non-success outcome gets exactly
+        # one client-visible "unclear" event, sent from this single call site so a drop is never silently
+        # invisible (previously: only an opt-in diagnostic file, never the client) and never double-sent (one
+        # _finish call per flush attempt, confirmed by inspection -- see the design doc's section 1 table).
+        # Best-effort, same as flush_diagnostics.flush_finish's own try/except Exception: a few of this
+        # function's call sites are themselves inside an exception handler for a connection that may already
+        # be broken (e.g. dropped_send_exception); this must never raise and mask or replace that original error.
+        if outcome != "final_sent":
+            try:
+                reason = unclear_reason or _UNCLEAR_REASON_MAP.get(outcome, "connection")
+                await send(unclear_message(flush_seq, reason))
+            except Exception:
+                pass
 
     async def flush(reason: str = "disconnect"):
         # Awaited everywhere it's called (including from the disconnect
@@ -127,11 +164,15 @@ async def run_speaker_session(
         words_sent = 0
         flush_seq += 1
         pending = buffer.has_pending_utterance()
+        # Snapshot before buffer.take() resets speech_s/silence_s to 0 -- needed by _not_pending_reason()
+        # regardless of whether flush_diagnostics is enabled (that log is opt-in; this classification isn't).
+        total_s_snapshot = len(buffer.buffer) / (buffer.sample_rate * buffer.bytes_per_sample)
         rec = diag.flush_start(conn_id, session_id, flush_seq, reason, audio_bytes_received,
                                buffer, buffer.sample_rate, buffer.bytes_per_sample, pending)
         if not pending:
             buffer.take()
-            _finish(rec, "dropped_not_pending", early_return="not_pending")
+            await _finish(rec, "dropped_not_pending", early_return="not_pending",
+                          unclear_reason=_not_pending_reason(total_s_snapshot, buffer.min_utterance_seconds))
             return
         snapshot = buffer.take()
         t_decode = time.monotonic()
@@ -149,18 +190,18 @@ async def run_speaker_session(
             text = await asyncio.wait_for(call, timeout=FINAL_FLUSH_TIMEOUT_SECONDS)
         except FinalExpired:
             logger.error("final expired in queue before dispatch; utterance dropped (never decoded)")
-            _finish(rec, "dropped_expired_in_queue", early_return="expired_in_queue",
+            await _finish(rec, "dropped_expired_in_queue", early_return="expired_in_queue",
                               decode_s=round(time.monotonic() - t_decode, 4), **_ticket_fields(ticket))
             return
         except asyncio.TimeoutError:
             outcome = _timeout_outcome(ticket)
             logger.error(f"final transcription timed out ({outcome}); utterance dropped")
-            _finish(rec, outcome, early_return="timeout",
+            await _finish(rec, outcome, early_return="timeout",
                               decode_s=round(time.monotonic() - t_decode, 4), exception="TimeoutError",
                               **_ticket_fields(ticket))
             return
         except asyncio.CancelledError:
-            _finish(rec, "dropped_cancelled_before_dispatch" if ticket is not None
+            await _finish(rec, "dropped_cancelled_before_dispatch" if ticket is not None
                               and ticket.state in ("cancelled_before_dispatch", "expired_in_queue", "queued")
                               else "dropped_cancelled",
                               early_return="cancelled", decode_s=round(time.monotonic() - t_decode, 4),
@@ -168,7 +209,7 @@ async def run_speaker_session(
             raise
         except Exception as e:
             logger.exception(f"final transcription failed: {e}")
-            _finish(rec, "dropped_exception", early_return="exception",
+            await _finish(rec, "dropped_exception", early_return="exception",
                               decode_s=round(time.monotonic() - t_decode, 4), exception=repr(e),
                               **_ticket_fields(ticket))
             return
@@ -187,15 +228,15 @@ async def run_speaker_session(
             try:
                 await send(msg)
             except BaseException as e:
-                _finish(rec, "dropped_send_exception", early_return="send_exception",
+                await _finish(rec, "dropped_send_exception", early_return="send_exception",
                                   send_s=round(time.monotonic() - t_send, 4), exception=repr(e))
                 raise
-            _finish(rec, "final_sent", send_s=round(time.monotonic() - t_send, 4))
+            await _finish(rec, "final_sent", send_s=round(time.monotonic() - t_send, 4))
             # Optional second pass (core/refiner.py): queued after the live final went out, never awaited here.
             if refiner is not None and store_seq is not None:
-                refiner.submit(snapshot, text, make_refined_handler(store_seq, text))
+                refiner.submit(snapshot, text, make_refined_handler(store_seq, text), job_id=f"{session_id}:{store_seq}")
         else:
-            _finish(rec, "dropped_empty_text", early_return="empty_text", decode_s=decode_s,
+            await _finish(rec, "dropped_empty_text", early_return="empty_text", decode_s=decode_s,
                               text_empty=True, text_len=len(text) if text is not None else None,
                               text_words=0)
 
