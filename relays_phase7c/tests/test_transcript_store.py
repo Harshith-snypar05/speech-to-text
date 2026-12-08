@@ -103,6 +103,47 @@ def test_get_replay_events_empty_for_unknown_session():
     assert transcript_store.get_replay_events("never-started-replay") == []
 
 
+# --- Deterministic replay ordering (2026-12-08, owner review of 82570a6) --------------------------------------
+# get_replay_events used to ORDER BY created_at alone; two rows sharing an identical timestamp replayed in an
+# unspecified order under SQLite's UNION ALL (confirmed directly, not assumed). global_order fixes this.
+
+def test_replay_order_is_correct_even_with_colliding_created_at_timestamps():
+    transcript_store.start_session("tiefix1", access_code=None)
+    transcript_store.record_event("tiefix1", "final A")
+    transcript_store.record_unclear_event("tiefix1", "too_short")
+    transcript_store.record_event("tiefix1", "final B")
+    # force an exact timestamp collision across all three rows -- this reproduces the original bug's trigger
+    # condition directly, rather than hoping a real race happens to occur during the test
+    transcript_store._conn.execute("UPDATE transcript_events SET created_at = 1000.0 WHERE session_id = ?", ("tiefix1",))
+    transcript_store._conn.execute("UPDATE unclear_events SET created_at = 1000.0 WHERE session_id = ?", ("tiefix1",))
+    transcript_store._conn.commit()
+
+    events = transcript_store.get_replay_events("tiefix1")
+    assert events == [
+        {"kind": "final", "text": "final A"},
+        {"kind": "unclear", "seq": 0, "reason": "too_short"},
+        {"kind": "final", "text": "final B"},
+    ], "order must reflect true insertion order regardless of colliding created_at values"
+
+
+def test_global_order_is_shared_across_both_tables_not_per_table():
+    transcript_store.start_session("globalorder1", access_code=None)
+    transcript_store.record_event("globalorder1", "f1")
+    transcript_store.record_unclear_event("globalorder1", "too_quiet")
+    transcript_store.record_event("globalorder1", "f2")
+    transcript_store.record_unclear_event("globalorder1", "timeout")
+
+    rows = transcript_store._conn.execute(
+        "SELECT global_order FROM transcript_events WHERE session_id = ? "
+        "UNION ALL SELECT global_order FROM unclear_events WHERE session_id = ? "
+        "ORDER BY global_order",
+        ("globalorder1", "globalorder1"),
+    ).fetchall()
+    values = [r[0] for r in rows]
+    assert values == sorted(values) and len(set(values)) == len(values), \
+        "global_order values must be strictly increasing and unique across both tables combined"
+
+
 def test_block_session_purges_unclear_events_too():
     transcript_store.start_session("blockme1", access_code=None)
     transcript_store.record_unclear_event("blockme1", "too_short")

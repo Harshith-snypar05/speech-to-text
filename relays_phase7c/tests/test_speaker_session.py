@@ -448,6 +448,53 @@ async def test_clean_disconnect_with_empty_buffer_emits_no_unclear_event():
         "no phantom unclear event should be persisted for a genuinely empty trailing flush"
 
 
+# --- Persistence/live-delivery decoupling (2026-12-08, owner review of 82570a6) -------------------------------
+# Previously one try/except covered both the DB write and the live send -- an exception from
+# record_unclear_event (anything beyond the handled "blocked" None return) silently discarded the live
+# notification too, even to an otherwise-healthy websocket.
+
+async def test_live_delivery_survives_a_persistence_exception(monkeypatch):
+    ws = FakeWebSocket()
+    engine = FakeEngine()
+    registry = SessionRegistry()
+    buf = _buf(min_utterance_seconds=10.0, max_utterance_seconds=0.1)
+
+    def broken_record(*a, **kw):
+        raise RuntimeError("simulated DB failure")
+    monkeypatch.setattr(transcript_store, "record_unclear_event", broken_record)
+
+    task = await _run_until_done(ws, "dbfail1", engine, buf, registry)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await asyncio.sleep(0.02)
+
+    sent = _sent_payloads(ws)
+    assert sent == [{"type": "unclear", "seq": 1, "reason": "too_short"}], \
+        f"live delivery must survive a persistence exception, got {sent}"
+
+    ws.disconnect()
+    await task
+
+
+async def test_session_does_not_crash_when_persistence_raises(monkeypatch):
+    ws = FakeWebSocket()
+    engine = FakeEngine()
+    registry = SessionRegistry()
+    buf = _buf(min_utterance_seconds=10.0, max_utterance_seconds=0.1)
+
+    def broken_record(*a, **kw):
+        raise RuntimeError("simulated DB failure")
+    monkeypatch.setattr(transcript_store, "record_unclear_event", broken_record)
+
+    task = await _run_until_done(ws, "dbfail2", engine, buf, registry)
+    ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await asyncio.sleep(0.02)
+    assert not task.done(), "a persistence exception must not crash the session task"
+
+    ws.disconnect()
+    await task
+    assert task.exception() is None
+
+
 class _FakeRefiner:
     """Records submissions; `fire` runs the refined-text handler the way the real Refiner does after the second pass."""
     def __init__(self):

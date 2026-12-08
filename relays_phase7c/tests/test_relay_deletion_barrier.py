@@ -63,6 +63,10 @@ def _events(db, sid=SID):
     return list(db.transcript_events.find({"session_id": sid}))
 
 
+def _unclear(db, sid=SID):
+    return list(db.unclear_events.find({"session_id": sid}))
+
+
 # --------------------------------------------------------------------------------------------------- mirror: guard
 
 def test_active_account_events_are_written(db):
@@ -70,6 +74,43 @@ def test_active_account_events_are_written(db):
     M._apply(db, ("event", SID, 0, "hello", 5.0))
     M._apply(db, ("event", SID, 1, "world", 6.0))
     assert [e["text"] for e in sorted(_events(db), key=lambda e: e["seq"])] == ["hello", "world"]
+
+
+# --- Unclear-event mirroring (2026-12-08, owner-authorized MongoDB mirroring for docs/validation/
+# UTTERANCE_RELIABILITY_DESIGN.md) -- same guard/undo shape as "event" above, verified separately since it's
+# a distinct collection (unclear_events, not transcript_events) with no text field at all, only a reason code.
+
+def test_active_account_unclear_events_are_written(db):
+    _account(db)
+    M._apply(db, ("unclear", SID, 0, "too_short", 5.0))
+    M._apply(db, ("unclear", SID, 1, "decode_failed", 6.0))
+    rows = sorted(_unclear(db), key=lambda e: e["seq"])
+    assert [r["reason"] for r in rows] == ["too_short", "decode_failed"]
+    assert all("text" not in r for r in rows), "unclear events must never carry transcript text"
+
+
+def test_tombstoned_account_cannot_create_unclear_events(db):
+    uid = _account(db)
+    _tombstone(db, uid)
+    M._apply(db, ("unclear", SID, 0, "too_short", 5.0))
+    assert _unclear(db) == []
+    assert M.is_blocked(SID)
+
+
+def test_tombstone_between_check_and_write_is_undone_for_unclear(db):
+    uid = _account(db)
+    racing = _DB(db, db.transcript_events, unclear_events=_TombstoneAfterWrite(db.unclear_events, lambda: _tombstone(db, uid)))
+    M._apply(racing, ("unclear", SID, 0, "too_short", 5.0))
+    assert _unclear(db) == []                       # the write was undone by the re-check
+    assert M.is_blocked(SID)
+
+
+def test_reset_on_start_clears_unclear_events_too(db):
+    _account(db)
+    M._apply(db, ("unclear", SID, 0, "too_short", 5.0))
+    assert len(_unclear(db)) == 1
+    M._apply(db, ("start", SID, "ACODE", 10.0, True))  # reset=True: a genuinely new run, not a resume
+    assert _unclear(db) == []
 
 
 def test_active_account_start_end_refine_still_work(db):
@@ -160,8 +201,12 @@ class _TombstoneAfterWrite:
 
 
 class _DB:
-    def __init__(self, db, events):
+    def __init__(self, db, events, unclear_events=None):
         self._db, self.transcript_events = db, events
+        # 2026-12-08: optional, defaults to the real (unwrapped) collection -- every existing call site that
+        # only cares about wrapping transcript_events is unaffected; a test wrapping unclear_events instead
+        # passes it explicitly (see test_tombstone_between_check_and_write_is_undone_for_unclear).
+        self.unclear_events = unclear_events if unclear_events is not None else db.unclear_events
         self.sessions, self.users = db.sessions, db.users
 
 

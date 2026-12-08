@@ -102,11 +102,18 @@ async def run_streaming_session(websocket, session_id, engine, registry: Session
     async def send_unclear(reason):
         nonlocal unclear_seq
         unclear_seq += 1
+        # 2026-12-08: persisted seq survives a reconnect, same reasoning as core/speaker_session.py's _finish;
+        # unclear_seq (in-memory) is only a fallback for the no-session_id case. Persistence and live delivery
+        # are in separate try/except blocks (owner review of 82570a6) so a persistence failure can never
+        # silently discard the live send to an otherwise-healthy websocket.
+        seq = unclear_seq
         try:
-            # 2026-12-08: persisted seq survives a reconnect, same reasoning as core/speaker_session.py's
-            # _finish; unclear_seq (in-memory) is only a fallback for the no-session_id case.
             persisted_seq = transcript_store.record_unclear_event(session_id, reason) if session_id else None
-            seq = persisted_seq if persisted_seq is not None else unclear_seq
+            if persisted_seq is not None:
+                seq = persisted_seq
+        except Exception:
+            pass
+        try:
             await send(unclear_message(seq, reason))
         except Exception:
             pass  # best-effort, same posture as core/speaker_session.py's _finish

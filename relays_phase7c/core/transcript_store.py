@@ -32,12 +32,45 @@ _SCHEMA = (
 )
 
 
+def _ensure_global_order_column(conn: sqlite3.Connection) -> None:
+    """2026-12-08 (owner-review follow-up on docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): get_replay_events
+    used to ORDER BY created_at alone. Verified directly that two rows sharing an identical created_at value
+    (time.time() has finite resolution; a genuine tie is rare but was reproduced deliberately) replay in an
+    unspecified order under SQLite's UNION ALL, not necessarily true insertion order. global_order is a single
+    counter shared across BOTH tables, assigned at insert time, giving a correct, deterministic tiebreak
+    regardless of timestamp resolution. Added via ALTER TABLE (idempotent, checked first) rather than changing
+    _SCHEMA's CREATE TABLE text, since this file may run against a database created before this column existed.
+    Existing transcript_events rows (if any) are backfilled from their own rowid, which already reflects their
+    true relative insertion order within that table -- correct for this project's current, local-only, dev-only
+    deployment, where unclear_events (introduced together with global_order) has no pre-existing rows to
+    reconcile against."""
+    for table in ("transcript_events", "unclear_events"):
+        cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+        if "global_order" not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN global_order INTEGER")
+    conn.execute("UPDATE transcript_events SET global_order = rowid WHERE global_order IS NULL")
+    conn.commit()
+
+
 def _new_connection(path) -> sqlite3.Connection:
     conn = sqlite3.connect(path, check_same_thread=False)
     for statement in _SCHEMA:
         conn.execute(statement)
     conn.commit()
+    _ensure_global_order_column(conn)
     return conn
+
+
+def _next_global_order(conn: sqlite3.Connection) -> int:
+    """One counter shared across transcript_events and unclear_events -- see _ensure_global_order_column.
+    Same MAX-then-insert idiom already used for every per-session seq in this file; synchronous, single
+    connection, no concurrent writers (this module's own docstring already establishes that assumption)."""
+    row = conn.execute(
+        "SELECT COALESCE(MAX(x), -1) FROM ("
+        "SELECT MAX(global_order) AS x FROM transcript_events "
+        "UNION ALL SELECT MAX(global_order) AS x FROM unclear_events)"
+    ).fetchone()
+    return row[0] + 1
 
 
 def _default_connection() -> sqlite3.Connection:
@@ -121,8 +154,8 @@ def record_event(session_id: str, text: str) -> int | None:
     ).fetchone()
     next_seq = row[0] + 1
     _conn.execute(
-        "INSERT INTO transcript_events (session_id, seq, text, created_at) VALUES (?, ?, ?, ?)",
-        (session_id, next_seq, text, time.time()),
+        "INSERT INTO transcript_events (session_id, seq, text, created_at, global_order) VALUES (?, ?, ?, ?, ?)",
+        (session_id, next_seq, text, time.time(), _next_global_order(_conn)),
     )
     _conn.commit()
     mongo_mirror.record_event(session_id, next_seq, text)
@@ -165,7 +198,10 @@ def record_unclear_event(session_id: str, reason: str) -> int | None:
     derived from THIS table's own MAX(seq) per session_id -- same pattern as record_event's store_seq, which
     is exactly why that one already survives reconnects and this one now does too. Never touches
     transcript_events, so get_history()'s contract (used by transcript editing/export) is completely
-    unaffected -- an unclear event can never appear there."""
+    unaffected -- an unclear event can never appear there.
+
+    2026-12-08: also mirrored to MongoDB (reason code + seq only, no text, no audio) for the same durability
+    transcript_events already has -- a lost local SQLite file no longer means lost gap history."""
     if is_blocked(session_id):
         return None
     row = _conn.execute(
@@ -173,31 +209,37 @@ def record_unclear_event(session_id: str, reason: str) -> int | None:
     ).fetchone()
     next_seq = row[0] + 1
     _conn.execute(
-        "INSERT INTO unclear_events (session_id, seq, reason, created_at) VALUES (?, ?, ?, ?)",
-        (session_id, next_seq, reason, time.time()),
+        "INSERT INTO unclear_events (session_id, seq, reason, created_at, global_order) VALUES (?, ?, ?, ?, ?)",
+        (session_id, next_seq, reason, time.time(), _next_global_order(_conn)),
     )
     _conn.commit()
+    mongo_mirror.record_unclear_event(session_id, next_seq, reason)
     return next_seq
 
 
 def get_replay_events(session_id: str) -> list[dict]:
-    """Finals and unclear events, merged in chronological (created_at) order, for replaying to a (re)connecting
-    or late-joining viewer -- an unclear gap replays in roughly the position it actually occurred, not bucketed
+    """Finals and unclear events, merged in true insertion order, for replaying to a (re)connecting or
+    late-joining viewer -- an unclear gap replays in exactly the position it actually occurred, not bucketed
     before or after every final. Each item is {"kind": "final", "text": ...} or
     {"kind": "unclear", "seq": ..., "reason": ...}. Does not replace get_history() (unaffected, still used
     as-is for the transcript editing/export contract) -- this is additive, only consumed by replay call sites
-    that also want to show unclear gaps."""
+    that also want to show unclear gaps.
+
+    Ordered by global_order, not created_at -- created_at (time.time()) can tie between two rows (verified
+    directly), and SQLite's UNION ALL does not fall back to insertion order on a tie. global_order is a single
+    counter shared across both tables specifically to make this deterministic -- see
+    _ensure_global_order_column."""
     rows = _conn.execute(
-        "SELECT created_at, 'final' AS kind, text, NULL AS seq, NULL AS reason "
+        "SELECT global_order, 'final' AS kind, text, NULL AS seq, NULL AS reason "
         "FROM transcript_events WHERE session_id = ? "
         "UNION ALL "
-        "SELECT created_at, 'unclear' AS kind, NULL AS text, seq, reason "
+        "SELECT global_order, 'unclear' AS kind, NULL AS text, seq, reason "
         "FROM unclear_events WHERE session_id = ? "
-        "ORDER BY created_at",
+        "ORDER BY global_order",
         (session_id, session_id),
     ).fetchall()
     out = []
-    for created_at, kind, text, seq, reason in rows:
+    for global_order, kind, text, seq, reason in rows:
         if kind == "final":
             out.append({"kind": "final", "text": text})
         else:

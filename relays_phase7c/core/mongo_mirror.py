@@ -3,7 +3,8 @@
 SQLite (core/transcript_store.py) stays the source for live viewer replay. Every session start/end and final utterance is
 also queued here and written by one background thread, so a slow or unreachable cluster can never delay audio or text.
 The URI (it holds the password) is read from the environment only and is never logged. Only what transcript_store already
-keeps is mirrored: session id, access code, timestamps, final utterance text. No audio.
+keeps is mirrored: session id, access code, timestamps, final utterance text, and (2026-12-08) unclear-event seq/reason.
+No audio, no transcript text for unclear events (there is none -- a reason code is the only payload), no other PII.
 
 Deletion barrier (when the relay runs against the ScriptLiv API, i.e. `billing.enabled()`): the API creates every
 `sessions` row (with `owner_id`) when it authorizes the speaker, so the relay never creates one. Before each write it
@@ -87,6 +88,7 @@ def _apply(db, op) -> None:
         _, sid, code, ts, reset = op
         if reset:
             db.transcript_events.delete_many({"session_id": sid})
+            db.unclear_events.delete_many({"session_id": sid})
         if owned:   # the API created the row; never create one here
             db.sessions.update_one({"session_id": sid}, {"$set": {"access_code": code, "started_at": ts, "ended_at": None}})
         else:
@@ -111,6 +113,15 @@ def _apply(db, op) -> None:
             db.transcript_events.delete_one({"session_id": sid, "seq": seq})
             block_session(sid)
             logger.warning("MongoDB mirror: undid event %s/%s written during account deletion", sid, seq)
+    elif kind == "unclear":
+        # 2026-12-08: no text, no audio -- a reason code only. Same upsert-then-tombstone-recheck shape as
+        # "event" above, for the same reason (an account can be deleted while this write is in flight).
+        _, sid, seq, reason, ts = op
+        db.unclear_events.update_one({"session_id": sid, "seq": seq}, {"$set": {"reason": reason, "created_at": ts}}, upsert=True)
+        if owned and not _owner_available(db, sid):
+            db.unclear_events.delete_one({"session_id": sid, "seq": seq})
+            block_session(sid)
+            logger.warning("MongoDB mirror: undid unclear event %s/%s written during account deletion", sid, seq)
 
 
 def _step(state: dict, op) -> None:
@@ -123,6 +134,7 @@ def _step(state: dict, op) -> None:
             db = client[DB_NAME]
             db.sessions.create_index("session_id", unique=True)
             db.transcript_events.create_index([("session_id", 1), ("seq", 1)], unique=True)
+            db.unclear_events.create_index([("session_id", 1), ("seq", 1)], unique=True)
             state["client"] = client
             logger.info("MongoDB mirror connected (db=%s)", DB_NAME)
         _apply(state["client"][DB_NAME], op)
@@ -189,3 +201,10 @@ def record_event(session_id, seq, text):
 
 def refine_event(session_id, seq, original, refined):
     _put(("refine", session_id, seq, original, refined))
+
+
+def record_unclear_event(session_id, seq, reason):
+    """2026-12-08: gap-history durability comparable to transcript_events -- previously SQLite-only, so a lost
+    local DB file lost all unclear history while transcript text survived here. No audio, no transcript text:
+    only session_id, seq and the closed-set reason code."""
+    _put(("unclear", session_id, seq, reason, time.time()))

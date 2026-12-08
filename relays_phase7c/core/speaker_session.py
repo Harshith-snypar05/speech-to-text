@@ -161,14 +161,25 @@ async def run_speaker_session(
         if outcome == "dropped_not_pending" and unclear_reason is None:
             return
         if outcome != "final_sent":
+            reason = unclear_reason or _UNCLEAR_REASON_MAP.get(outcome, "connection")
+            # 2026-12-08: seq is persisted (transcript_store.record_unclear_event), derived from that table's
+            # own history per session_id -- same reason record_event's store_seq already survives a reconnect
+            # instead of resetting. flush_seq (in-memory, resets every connection) is only a fallback for the
+            # no-session_id case, where there is nothing to persist against anyway.
+            # 2026-12-08 (owner review of 82570a6): persistence and live delivery are now in SEPARATE
+            # try/except blocks. Previously one block covered both -- an exception from record_unclear_event
+            # (anything beyond the handled "blocked" None return, e.g. a genuine DB error) silently discarded
+            # the live send too, even though a perfectly healthy websocket was still connected and had nothing
+            # to do with why persistence failed. Verified directly: before this fix, a simulated persistence
+            # exception meant the live client received nothing at all.
+            seq = flush_seq
             try:
-                reason = unclear_reason or _UNCLEAR_REASON_MAP.get(outcome, "connection")
-                # 2026-12-08: seq is now persisted (transcript_store.record_unclear_event), derived from that
-                # table's own history per session_id -- same reason record_event's store_seq already survives
-                # a reconnect instead of resetting. flush_seq (in-memory, resets every connection) is only a
-                # fallback for the no-session_id case, where there is nothing to persist against anyway.
                 persisted_seq = transcript_store.record_unclear_event(session_id, reason) if session_id else None
-                seq = persisted_seq if persisted_seq is not None else flush_seq
+                if persisted_seq is not None:
+                    seq = persisted_seq
+            except Exception:
+                pass  # persistence failed -- fall back to the in-memory seq, still attempt the live send below
+            try:
                 await send(unclear_message(seq, reason))
             except Exception:
                 pass
