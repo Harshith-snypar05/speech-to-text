@@ -6,6 +6,20 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'connection_status.dart';
 import 'live_transcript_parser.dart';
 
+/// The surface ViewerScreen actually depends on, extracted so tests can drive a fake implementation
+/// instead of a real socket -- a real reconnect's timing (exponential backoff, real TCP handshake) is not
+/// something a widget test should depend on to be deterministic.
+abstract class ViewerClientBase {
+  Stream<String> get onText;
+  Stream<({String original, String refined})> get onRefine;
+  Stream<({int seq, UnclearReason reason})> get onUnclear;
+  Stream<String> get onPartial;
+  Stream<ConnectionStatus> get onStatus;
+  void connect();
+  Future<void> retry();
+  void dispose();
+}
+
 /// Read-only connection to a live-transcription session: no mic, no audio,
 /// just the same text messages the speaker is receiving (including partial
 /// word-by-word growth, same semantics as TranscriptionClient), plus a
@@ -15,7 +29,7 @@ import 'live_transcript_parser.dart';
 /// Reconnects automatically on an unexpected drop (exponential backoff,
 /// capped retries). A clean `{"type": "ended"}` from the speaker is treated
 /// as final -- no reconnect attempt, the session is genuinely over.
-class ViewerClient {
+class ViewerClient implements ViewerClientBase {
   final String wsUrl;
   final String sessionId;
   final String? accessCode;
@@ -45,15 +59,20 @@ class ViewerClient {
   int _generation = 0;
   int _retryCount = 0;
 
+  @override
   Stream<String> get onText => _textController.stream;
 
   /// A refined version of an already delivered line (match it by [original]); lines are never added or removed by it.
+  @override
   Stream<({String original, String refined})> get onRefine => _refineController.stream;
 
   /// Speech was detected but could not be transcribed (2026-12-09): viewers see the gap too, so a shared
   /// transcript never appears complete when it isn't.
+  @override
   Stream<({int seq, UnclearReason reason})> get onUnclear => _unclearController.stream;
+  @override
   Stream<String> get onPartial => _partialController.stream;
+  @override
   Stream<ConnectionStatus> get onStatus => _statusController.stream;
   ConnectionStatus get status => _status;
 
@@ -62,6 +81,7 @@ class ViewerClient {
     if (!_statusController.isClosed) _statusController.add(s);
   }
 
+  @override
   void connect() {
     _stopped = false;
     _retryCount = 0;
@@ -154,12 +174,14 @@ class ViewerClient {
   }
 
   /// Manually retry after retries were exhausted ([ConnectionStatus.connectionFailed]).
+  @override
   Future<void> retry() async {
     if (_status != ConnectionStatus.connectionFailed) return;
     _retryCount = 0;
     await _connect(_generation, isInitial: false);
   }
 
+  @override
   void dispose() {
     _stopped = true;
     _generation++;

@@ -10,6 +10,10 @@ import { LiveTranscriptParser } from "@/lib/transcript-parser";
 import type { SharedView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+// A single ordered item in the transcript so a reported gap in speech (an "unclear" event) can be
+// interleaved at its correct chronological position alongside finals, without a second parallel array.
+type TranscriptItem = { kind: "final"; text: string } | { kind: "unclear" };
+
 // How far (px) a scroll has to move before it counts as a direction change -- avoids
 // the header flickering open/closed on sub-pixel scroll jitter.
 const SCROLL_HIDE_THRESHOLD = 6;
@@ -25,7 +29,7 @@ function resolveViewerWsUrl(): string {
 export default function SharedPage() {
   const { token } = useParams<{ token: string }>();
   const [v, setV] = useState<SharedView | null>(null);
-  const [finals, setFinals] = useState<string[]>([]);
+  const [items, setItems] = useState<TranscriptItem[]>([]);
   const [partial, setPartial] = useState("");
   const [isLive, setIsLive] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -50,7 +54,7 @@ export default function SharedPage() {
   // Auto-scroll the inner transcript box whenever finals or partial change
   useEffect(() => {
     scroller.current?.scrollTo({ top: 1e9, behavior: "smooth" });
-  }, [finals, partial]);
+  }, [items, partial]);
 
   // Load session metadata from the API
   useEffect(() => {
@@ -67,7 +71,7 @@ export default function SharedPage() {
 
         // If no WebSocket connected yet, seed finals from API
         if (!wsRef.current) {
-          setFinals(r.transcript || []);
+          setItems((r.transcript || []).map((text) => ({ kind: "final", text })));
         }
 
         // If session is still live, poll periodically as a backup
@@ -118,9 +122,10 @@ export default function SharedPage() {
             ws.close();
             return;
           }
-          // The relay replays all historical finals upon connection; reset to prevent duplicates
+          // The relay replays all historical events (finals + unclear gaps) upon connection, including on a
+          // reconnect to the same session; reset here, right before that replay can arrive, to prevent duplicates.
           parser.reset();
-          setFinals([]);
+          setItems([]);
           setPartial("");
         };
 
@@ -129,16 +134,19 @@ export default function SharedPage() {
           parser.parse(ev.data, {
             onFinal: (t) => {
               setPartial("");
-              setFinals((f) => [...f, t]);
+              setItems((prev) => [...prev, { kind: "final", text: t }]);
             },
             onPartial: (t) => {
               setPartial(t);
             },
             onRefine: (o, r) => {
-              setFinals((f) => {
-                const i = f.lastIndexOf(o);
-                return i < 0 ? f : f.map((x, k) => (k === i ? r : x));
+              setItems((prev) => {
+                const i = prev.map((it) => it.kind === "final" && it.text === o).lastIndexOf(true);
+                return i < 0 ? prev : prev.map((it, k) => (k === i ? { kind: "final", text: r } : it));
               });
+            },
+            onUnclear: () => {
+              setItems((prev) => [...prev, { kind: "unclear" }]);
             },
             onEnded: () => {
               setIsLive(false);
@@ -241,17 +249,23 @@ export default function SharedPage() {
             className="no-scrollbar flex-1 min-h-0 overflow-y-auto px-1 pt-12 sm:px-2 sm:pt-14"
             aria-live="polite"
           >
-            {finals.length === 0 && !partial ? (
+            {items.length === 0 && !partial ? (
               <p className="text-sm text-ink-3">
                 {isLive ? "Waiting for speech… text appears here as the speaker talks." : "Nothing was transcribed in this session."}
               </p>
             ) : (
               <>
-                {finals.map((t, i) => (
-                  <p key={i} className="mb-3 text-lg leading-relaxed text-ink sm:text-xl">
-                    {t}
-                  </p>
-                ))}
+                {items.map((it, i) =>
+                  it.kind === "final" ? (
+                    <p key={i} className="mb-3 text-lg leading-relaxed text-ink sm:text-xl">
+                      {it.text}
+                    </p>
+                  ) : (
+                    <p key={i} className="mb-3 text-lg italic leading-relaxed text-ink-3 sm:text-xl">
+                      Audio unclear — part of the speech wasn&apos;t transcribed.
+                    </p>
+                  ),
+                )}
                 {partial && (
                   <p className="italic text-lg leading-relaxed text-ink-3 sm:text-xl" data-testid="partial">
                     {partial}

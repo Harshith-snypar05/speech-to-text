@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../services/app_settings.dart';
@@ -24,7 +25,11 @@ enum _ViewerState {
 class ViewerScreen extends StatefulWidget {
   final String? sessionId;
   final String? accessCode;
-  const ViewerScreen({super.key, required this.sessionId, this.accessCode});
+  /// Lets a test substitute a fake, so reconnect/dedup behavior can be verified deterministically instead
+  /// of depending on a real socket and real backoff timing.
+  @visibleForTesting
+  final ViewerClientBase? testClient;
+  const ViewerScreen({super.key, required this.sessionId, this.accessCode, this.testClient});
 
   @override
   State<ViewerScreen> createState() => _ViewerScreenState();
@@ -33,10 +38,24 @@ class ViewerScreen extends StatefulWidget {
 class _ViewerScreenState extends State<ViewerScreen> {
   _ViewerState _state = _ViewerState.connecting;
   final List<String> _utterances = [];
+  // Positions within _utterances (as of arrival) after which an "unclear" gap was reported, in arrival
+  // order -- lets a single flat transcript string interleave gaps at the right spot without a union type.
+  final List<int> _unclearAfter = [];
   String _currentPartial = '';
-  ViewerClient? _client;
+  ViewerClientBase? _client;
 
-  String get _transcript => _utterances.join(' ');
+  String get _transcript {
+    final parts = <String>[];
+    var markerIdx = 0;
+    for (var i = 0; i <= _utterances.length; i++) {
+      while (markerIdx < _unclearAfter.length && _unclearAfter[markerIdx] == i) {
+        parts.add('[inaudible]');
+        markerIdx++;
+      }
+      if (i < _utterances.length) parts.add(_utterances[i]);
+    }
+    return parts.join(' ');
+  }
 
   @override
   void initState() {
@@ -46,11 +65,12 @@ class _ViewerScreenState extends State<ViewerScreen> {
       _state = _ViewerState.invalid;
       return;
     }
-    final client = ViewerClient(
-      wsUrl: AppSettings.backendUrl.value,
-      sessionId: sessionId,
-      accessCode: widget.accessCode,
-    );
+    final client = widget.testClient ??
+        ViewerClient(
+          wsUrl: AppSettings.backendUrl.value,
+          sessionId: sessionId,
+          accessCode: widget.accessCode,
+        );
     client.onText.listen((text) {
       if (!mounted) return;
       setState(() {
@@ -62,6 +82,13 @@ class _ViewerScreenState extends State<ViewerScreen> {
       if (!mounted) return;
       final i = _utterances.lastIndexOf(r.original);
       if (i >= 0) setState(() => _utterances[i] = r.refined);
+    });
+    client.onUnclear.listen((_) {
+      if (!mounted) return;
+      setState(() {
+        _unclearAfter.add(_utterances.length);
+        _state = _ViewerState.live;
+      });
     });
     client.onPartial.listen((text) {
       if (!mounted) return;
@@ -77,6 +104,12 @@ class _ViewerScreenState extends State<ViewerScreen> {
           case ConnectionStatus.connecting:
             _state = _ViewerState.connecting;
           case ConnectionStatus.connected:
+            // The relay replays full history (finals + unclear gaps) on every new connection, including a
+            // reconnect on the SAME session_id -- reset here, right before that replay can arrive, so it
+            // never gets appended on top of what's already showing (owner review of 82570a6/6f514cc).
+            _utterances.clear();
+            _unclearAfter.clear();
+            _currentPartial = '';
             _state = _ViewerState.live;
           case ConnectionStatus.networkLost:
           case ConnectionStatus.reconnecting:
