@@ -22,6 +22,13 @@ _SCHEMA = (
     "session_id TEXT PRIMARY KEY, access_code TEXT, started_at REAL, ended_at REAL)",
     "CREATE TABLE IF NOT EXISTS transcript_events ("
     "session_id TEXT, seq INTEGER, text TEXT, created_at REAL)",
+    # 2026-12-08 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): a SEPARATE table, not a new column on
+    # transcript_events -- an "unclear" event is never transcript text and must never be reachable through
+    # get_history() (which backs transcript editing/export). seq is scoped to this table alone (its own
+    # MAX(seq) per session_id, same pattern as transcript_events' seq), so it can never collide with or be
+    # mistaken for a transcript line's seq.
+    "CREATE TABLE IF NOT EXISTS unclear_events ("
+    "session_id TEXT, seq INTEGER, reason TEXT, created_at REAL)",
 )
 
 
@@ -58,6 +65,7 @@ def block_session(session_id: str) -> None:
         _blocked.pop(next(iter(_blocked)), None)
     try:
         _conn.execute("DELETE FROM transcript_events WHERE session_id = ?", (session_id,))
+        _conn.execute("DELETE FROM unclear_events WHERE session_id = ?", (session_id,))
         _conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
         _conn.commit()
     except Exception:
@@ -92,6 +100,7 @@ def start_session(session_id: str, access_code: str | None) -> None:
     # An id reused after the resume window is a different run: start its history over.
     if not resuming:
         _conn.execute("DELETE FROM transcript_events WHERE session_id = ?", (session_id,))
+        _conn.execute("DELETE FROM unclear_events WHERE session_id = ?", (session_id,))
     _conn.commit()
     mongo_mirror.start_session(session_id, access_code, reset=not resuming)
 
@@ -148,3 +157,49 @@ def get_history(session_id: str) -> list[str]:
         "SELECT text FROM transcript_events WHERE session_id = ? ORDER BY seq", (session_id,)
     ).fetchall()
     return [r[0] for r in rows]
+
+
+def record_unclear_event(session_id: str, reason: str) -> int | None:
+    """Persists an "unclear" event (speech detected but not transcribed) so its seq survives a reconnect and
+    the event itself can be replayed to a late-joining or reconnecting viewer (get_replay_events). seq is
+    derived from THIS table's own MAX(seq) per session_id -- same pattern as record_event's store_seq, which
+    is exactly why that one already survives reconnects and this one now does too. Never touches
+    transcript_events, so get_history()'s contract (used by transcript editing/export) is completely
+    unaffected -- an unclear event can never appear there."""
+    if is_blocked(session_id):
+        return None
+    row = _conn.execute(
+        "SELECT COALESCE(MAX(seq), -1) FROM unclear_events WHERE session_id = ?", (session_id,)
+    ).fetchone()
+    next_seq = row[0] + 1
+    _conn.execute(
+        "INSERT INTO unclear_events (session_id, seq, reason, created_at) VALUES (?, ?, ?, ?)",
+        (session_id, next_seq, reason, time.time()),
+    )
+    _conn.commit()
+    return next_seq
+
+
+def get_replay_events(session_id: str) -> list[dict]:
+    """Finals and unclear events, merged in chronological (created_at) order, for replaying to a (re)connecting
+    or late-joining viewer -- an unclear gap replays in roughly the position it actually occurred, not bucketed
+    before or after every final. Each item is {"kind": "final", "text": ...} or
+    {"kind": "unclear", "seq": ..., "reason": ...}. Does not replace get_history() (unaffected, still used
+    as-is for the transcript editing/export contract) -- this is additive, only consumed by replay call sites
+    that also want to show unclear gaps."""
+    rows = _conn.execute(
+        "SELECT created_at, 'final' AS kind, text, NULL AS seq, NULL AS reason "
+        "FROM transcript_events WHERE session_id = ? "
+        "UNION ALL "
+        "SELECT created_at, 'unclear' AS kind, NULL AS text, seq, reason "
+        "FROM unclear_events WHERE session_id = ? "
+        "ORDER BY created_at",
+        (session_id, session_id),
+    ).fetchall()
+    out = []
+    for created_at, kind, text, seq, reason in rows:
+        if kind == "final":
+            out.append({"kind": "final", "text": text})
+        else:
+            out.append({"kind": "unclear", "seq": seq, "reason": reason})
+    return out

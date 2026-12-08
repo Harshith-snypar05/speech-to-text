@@ -182,7 +182,7 @@ async def test_empty_final_from_worker_sends_unclear_not_a_final():
 
     payloads = _payloads(ws)
     assert not any(p.get("partial") is False for p in payloads), "no final should be sent for empty text"
-    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 0, "reason": "decode_failed"}]
 
     ws.disconnect()
     await task
@@ -198,7 +198,7 @@ async def test_asr_worker_error_event_sends_unclear():
 
     payloads = _payloads(ws)
     assert not any(p.get("partial") is False for p in payloads)
-    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 0, "reason": "decode_failed"}]
 
     ws.disconnect()
     await task
@@ -234,7 +234,7 @@ async def test_unclear_seq_increments_independently_of_the_success_seq():
     await asyncio.sleep(0.05)
 
     unclear = [p for p in _payloads(ws) if p.get("type") == "unclear"]
-    assert [u["seq"] for u in unclear] == [1, 2]
+    assert [u["seq"] for u in unclear] == [0, 1]
 
     ws.disconnect()
     await task

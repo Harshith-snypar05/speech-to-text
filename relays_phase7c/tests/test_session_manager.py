@@ -213,3 +213,80 @@ async def test_viewer_opening_never_started_session_is_rejected_as_invalid():
     assert ws.close_code is None
     ws.disconnect()
     await task
+
+
+# --- Unclear-event replay (2026-12-08, docs/validation/UTTERANCE_RELIABILITY_DESIGN.md) ----------------------
+# Closes the review-identified gap: a drop that happened before a viewer joined (or reconnected) used to be
+# invisible to them -- get_history()'s replay only ever covered finals. These confirm the fix without any
+# model or audio: transcript_store.record_unclear_event() stands in for what core/speaker_session.py's
+# _finish() does live.
+
+async def test_late_joining_viewer_sees_a_past_unclear_event_via_replay():
+    reg = SessionRegistry()
+    reg.speaker_connected("unclearreplay1")
+    transcript_store.record_unclear_event("unclearreplay1", "too_short")  # happened before any viewer joined
+
+    ws = FakeWebSocket()
+    task = asyncio.create_task(reg.handle_viewer(ws, "unclearreplay1"))
+    await asyncio.sleep(0.02)
+    assert ws.sent == [json.dumps({"type": "unclear", "seq": 0, "reason": "too_short"})]
+
+    ws.disconnect()
+    await task
+
+
+async def test_replay_preserves_chronological_order_of_finals_and_unclear_events():
+    reg = SessionRegistry()
+    reg.speaker_connected("orderedreplay1")
+    transcript_store.record_event("orderedreplay1", "first final")
+    transcript_store.record_unclear_event("orderedreplay1", "too_short")
+    transcript_store.record_event("orderedreplay1", "second final")
+
+    ws = FakeWebSocket()
+    task = asyncio.create_task(reg.handle_viewer(ws, "orderedreplay1"))
+    await asyncio.sleep(0.02)
+    assert ws.sent == [
+        json.dumps({"text": "first final", "partial": False}),
+        json.dumps({"type": "unclear", "seq": 0, "reason": "too_short"}),
+        json.dumps({"text": "second final", "partial": False}),
+    ]
+
+    ws.disconnect()
+    await task
+
+
+async def test_ended_session_replay_includes_unclear_events_before_ended_message():
+    reg = SessionRegistry()
+    reg.speaker_connected("endedunclear1")
+    transcript_store.record_unclear_event("endedunclear1", "timeout")
+    await reg.speaker_disconnected("endedunclear1")
+
+    ws = FakeWebSocket()
+    await reg.handle_viewer(ws, "endedunclear1")
+    assert ws.sent == [
+        json.dumps({"type": "unclear", "seq": 0, "reason": "timeout"}),
+        json.dumps({"type": "ended"}),
+    ]
+    assert ws.close_code == 1000
+
+
+async def test_reconnecting_viewer_sees_stable_seq_not_reincremented():
+    # a second, separate handle_viewer call (simulating a viewer reconnect) must replay the SAME seq, not a
+    # new one -- the persisted seq in transcript_store is the single source of truth, never bumped by a read.
+    reg = SessionRegistry()
+    reg.speaker_connected("viewerreconnect1")
+    transcript_store.record_unclear_event("viewerreconnect1", "too_short")
+
+    ws1 = FakeWebSocket()
+    task1 = asyncio.create_task(reg.handle_viewer(ws1, "viewerreconnect1"))
+    await asyncio.sleep(0.02)
+    ws1.disconnect()
+    await task1
+
+    ws2 = FakeWebSocket()
+    task2 = asyncio.create_task(reg.handle_viewer(ws2, "viewerreconnect1"))
+    await asyncio.sleep(0.02)
+    ws2.disconnect()
+    await task2
+
+    assert ws1.sent == ws2.sent == [json.dumps({"type": "unclear", "seq": 0, "reason": "too_short"})]

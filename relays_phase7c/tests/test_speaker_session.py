@@ -266,7 +266,7 @@ async def test_too_short_utterance_sends_unclear_not_final():
     payloads = _sent_payloads(ws)
     assert not any(p.get("partial") is False for p in payloads), "no final should be sent"
     unclear = [p for p in payloads if p.get("type") == "unclear"]
-    assert unclear == [{"type": "unclear", "seq": 1, "reason": "too_short"}]
+    assert unclear == [{"type": "unclear", "seq": 0, "reason": "too_short"}]
 
     ws.disconnect()
     await task
@@ -289,7 +289,7 @@ async def test_too_quiet_utterance_sends_unclear_not_final():
     payloads = _sent_payloads(ws)
     assert not any(p.get("partial") is False for p in payloads), "no final should be sent"
     unclear = [p for p in payloads if p.get("type") == "unclear"]
-    assert unclear == [{"type": "unclear", "seq": 1, "reason": "too_quiet"}]
+    assert unclear == [{"type": "unclear", "seq": 0, "reason": "too_quiet"}]
 
     ws.disconnect()
     await task
@@ -311,7 +311,7 @@ async def test_empty_decode_sends_unclear_with_decode_failed_reason():
     await asyncio.sleep(0.05)
 
     unclear = [p for p in _sent_payloads(ws) if p.get("type") == "unclear"]
-    assert unclear == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+    assert unclear == [{"type": "unclear", "seq": 0, "reason": "decode_failed"}]
 
     ws.disconnect()
     await task
@@ -333,7 +333,7 @@ async def test_engine_exception_sends_unclear_with_decode_failed_reason():
     await asyncio.sleep(0.05)
 
     unclear = [p for p in _sent_payloads(ws) if p.get("type") == "unclear"]
-    assert unclear == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+    assert unclear == [{"type": "unclear", "seq": 0, "reason": "decode_failed"}]
 
     ws.disconnect()
     await task
@@ -381,10 +381,71 @@ async def test_unclear_seq_matches_flush_attempt_number_across_multiple_drops():
         await asyncio.sleep(0.05)
 
     unclear = [p for p in _sent_payloads(ws) if p.get("type") == "unclear"]
-    assert [u["seq"] for u in unclear] == [1, 2]
+    assert [u["seq"] for u in unclear] == [0, 1]
 
     ws.disconnect()
     await task
+
+
+async def test_unclear_seq_survives_an_actual_reconnect_no_collision():
+    # 2026-12-08 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): the exact collision the owner's review
+    # found -- two genuinely separate connections (a disconnect, then a brand new run_speaker_session call,
+    # same session_id) must NOT both report seq=0 for their respective drops. Persisted seq (via
+    # transcript_store.record_unclear_event) is what makes this pass; the old in-memory flush_seq always
+    # reset to 0 on every fresh connection and would fail this exact test.
+    engine = FakeEngine()
+    registry = SessionRegistry()
+    session_id = "realreconnect1"
+
+    ws1 = FakeWebSocket()
+    buf1 = _buf(min_utterance_seconds=10.0, max_utterance_seconds=0.1)
+    task1 = await _run_until_done(ws1, session_id, engine, buf1, registry)
+    ws1.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await asyncio.sleep(0.02)
+    ws1.disconnect()
+    await task1
+
+    ws2 = FakeWebSocket()
+    buf2 = _buf(min_utterance_seconds=10.0, max_utterance_seconds=0.1)
+    task2 = await _run_until_done(ws2, session_id, engine, buf2, registry)
+    ws2.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+    await asyncio.sleep(0.02)
+    ws2.disconnect()
+    await task2
+
+    seq1 = [p["seq"] for p in _sent_payloads(ws1) if p.get("type") == "unclear"]
+    seq2 = [p["seq"] for p in _sent_payloads(ws2) if p.get("type") == "unclear"]
+    assert seq1 == [0] and seq2 == [1], f"expected no collision across reconnect, got {seq1} then {seq2}"
+
+
+async def test_clean_disconnect_with_empty_buffer_emits_no_unclear_event():
+    # 2026-12-08: found while testing the reconnect fix above. The trailing flush() on disconnect always runs
+    # (core/speaker_session.py's finally block), and hits the "not pending" branch even when the buffer is
+    # completely empty (nothing said since the last flush -- the normal end-of-session state, not a loss).
+    # Before this fix, that flush still emitted and PERSISTED an unclear event -- invisible to the live socket
+    # (already closing) but newly visible to a later viewer replay as a phantom gap that never really happened.
+    ws = FakeWebSocket()
+    engine = FakeEngine(final_text="hello world")
+    registry = SessionRegistry()
+    buf = _buf()
+    task = await _run_until_done(ws, "emptydisconnect1", engine, buf, registry)
+
+    for _ in range(3):
+        ws.feed(make_speech_chunk(amplitude=0.5, seconds=0.1))
+        await asyncio.sleep(0.01)
+    # exactly 3 quiet chunks (0.3s) to just cross silence_hang_seconds=0.3 -- any more would leave a genuine
+    # leftover fragment in the buffer at disconnect, which IS worth reporting and isn't what this test is for.
+    for _ in range(3):
+        ws.feed(make_speech_chunk(amplitude=0.001, seconds=0.1))
+        await asyncio.sleep(0.01)
+    await asyncio.sleep(0.05)
+    # buffer is now empty (consumed by the silence-hang flush above); disconnect finds nothing left to report
+    ws.disconnect()
+    await task
+
+    assert [p for p in _sent_payloads(ws) if p.get("type") == "unclear"] == []
+    assert transcript_store.get_replay_events("emptydisconnect1") == [{"kind": "final", "text": "hello world"}], \
+        "no phantom unclear event should be persisted for a genuinely empty trailing flush"
 
 
 class _FakeRefiner:

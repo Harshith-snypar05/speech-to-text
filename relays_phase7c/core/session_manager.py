@@ -13,7 +13,7 @@ import time
 import websockets
 
 from . import transcript_store, viewer_gate
-from .protocol import ended_message, final_message, is_valid_session_id
+from .protocol import ended_message, final_message, is_valid_session_id, unclear_message
 
 logger = logging.getLogger(__name__)
 
@@ -88,10 +88,17 @@ class SessionRegistry:
             await websocket.close(code=CLOSE_AT_CAPACITY, reason="server at capacity")
             return
 
-        history = transcript_store.get_history(session_id) if persisted else []
+        # 2026-12-08 (docs/validation/UTTERANCE_RELIABILITY_DESIGN.md): replays finals AND unclear events in
+        # chronological order, so a late-joining or reconnecting viewer sees a gap that happened before they
+        # arrived, not a transcript that silently looks complete. get_history() itself is untouched -- still
+        # used as-is for the transcript editing/export contract; this is a separate, additive read.
+        events = transcript_store.get_replay_events(session_id) if persisted else []
         try:
-            for text in history:
-                await websocket.send(json.dumps(final_message(text)))
+            for ev in events:
+                if ev["kind"] == "final":
+                    await websocket.send(json.dumps(final_message(ev["text"])))
+                else:
+                    await websocket.send(json.dumps(unclear_message(ev["seq"], ev["reason"])))
         except websockets.exceptions.ConnectionClosed:
             return
 
@@ -102,7 +109,7 @@ class SessionRegistry:
             except websockets.exceptions.ConnectionClosed:
                 pass
             await websocket.close(code=1000, reason="session ended")
-            logger.info(f"Viewer opened ended session {session_id}, replayed {len(history)} saved message(s)")
+            logger.info(f"Viewer opened ended session {session_id}, replayed {len(events)} saved message(s)")
             return
 
         viewers = self.sessions.setdefault(session_id, set())

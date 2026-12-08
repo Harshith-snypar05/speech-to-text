@@ -69,7 +69,7 @@ async def test_empty_decode_with_pending_utterance_drops_final_but_session_recov
     # final -- but it now emits an "unclear" event instead of nothing at all, so the drop is client-visible.
     payloads = _payloads(ws)
     assert all(p.get("partial") is not False for p in payloads), "an empty decode must not emit a final"
-    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 1, "reason": "decode_failed"}]
+    assert [p for p in payloads if p.get("type") == "unclear"] == [{"type": "unclear", "seq": 0, "reason": "decode_failed"}]
     assert len(engine.final_calls) == 1
 
     engine._final_text = "recovered text"  # second utterance decodes fine

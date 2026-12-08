@@ -65,12 +65,19 @@ _UNCLEAR_REASON_MAP = {
 }
 
 
-def _not_pending_reason(total_s: float, min_utterance_seconds: float) -> str:
+def _not_pending_reason(total_s: float, min_utterance_seconds: float) -> str | None:
     """Distinguishes "not enough audio arrived at all" (too_short) from "audio arrived but RMS classified
     most/all of it as silence" (too_quiet) -- has_pending_utterance() already guarantees speech_s was below
     the floor when this is called, so the only new signal needed is how much total time was buffered. Reads
     buffer state captured before buffer.take() resets it; does not change MIN_UTTERANCE_SECONDS,
-    SILENCE_RMS_THRESHOLD, or any other threshold value -- only reads existing state to pick a label."""
+    SILENCE_RMS_THRESHOLD, or any other threshold value -- only reads existing state to pick a label.
+
+    Returns None when total_s is exactly 0 -- nothing was buffered at all since the last flush (e.g. the
+    trailing flush() on a clean disconnect with no leftover audio). That's the normal end-of-session state,
+    not a lost utterance; _finish() treats None here as "don't emit or persist an unclear event," so this
+    bookkeeping flush doesn't burn a real seq number or show up as a phantom gap for a later viewer replay."""
+    if total_s == 0:
+        return None
     return "too_short" if total_s < min_utterance_seconds else "too_quiet"
 
 
@@ -148,10 +155,21 @@ async def run_speaker_session(
         # Best-effort, same as flush_diagnostics.flush_finish's own try/except Exception: a few of this
         # function's call sites are themselves inside an exception handler for a connection that may already
         # be broken (e.g. dropped_send_exception); this must never raise and mask or replace that original error.
+        # dropped_not_pending with unclear_reason explicitly None means _not_pending_reason found total_s==0
+        # (nothing buffered at all) -- not a reportable gap. Every other outcome never passes unclear_reason,
+        # so this only ever suppresses that one specific, genuinely-empty case.
+        if outcome == "dropped_not_pending" and unclear_reason is None:
+            return
         if outcome != "final_sent":
             try:
                 reason = unclear_reason or _UNCLEAR_REASON_MAP.get(outcome, "connection")
-                await send(unclear_message(flush_seq, reason))
+                # 2026-12-08: seq is now persisted (transcript_store.record_unclear_event), derived from that
+                # table's own history per session_id -- same reason record_event's store_seq already survives
+                # a reconnect instead of resetting. flush_seq (in-memory, resets every connection) is only a
+                # fallback for the no-session_id case, where there is nothing to persist against anyway.
+                persisted_seq = transcript_store.record_unclear_event(session_id, reason) if session_id else None
+                seq = persisted_seq if persisted_seq is not None else flush_seq
+                await send(unclear_message(seq, reason))
             except Exception:
                 pass
 
