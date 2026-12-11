@@ -1,0 +1,20 @@
+{
+  "open_questions": [
+    {
+      "question": "The backend API contract needs to be finalized internally before frontend work can start.",
+      "kind": "dependency",
+      "context": "",
+      "related_to": "",
+      "responsible": "",
+      "follow_up": "",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No responsible person was assigned to finalize the backend API contract."
+  ]
+}

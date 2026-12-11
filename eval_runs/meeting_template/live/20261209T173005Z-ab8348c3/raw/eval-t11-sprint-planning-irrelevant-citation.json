@@ -1,0 +1,13 @@
+{
+  "scope_decisions": [
+    {
+      "text": "The search feature is in scope for this sprint.",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "estimates": [],
+  "carry_overs": [],
+  "uncertainties": []
+}

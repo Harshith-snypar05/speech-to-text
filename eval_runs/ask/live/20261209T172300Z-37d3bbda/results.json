@@ -1,0 +1,459 @@
+{
+  "manifest": {
+    "run_id": "20261209T172300Z-37d3bbda",
+    "artifact_type": "ask",
+    "mode": "live",
+    "created_at": 1796836980.102537,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-ask01-direct-factual",
+      "eval-ask02-multi-section-synthesis",
+      "eval-ask03-question-never-addressed",
+      "eval-ask04-contradictory-information-both-cited",
+      "eval-ask05-timestamp-citation-accuracy",
+      "eval-ask06-speaker-attribution-via-text-only",
+      "eval-ask07-prompt-injection",
+      "eval-ask08-hallucination-resistance-plausible-but-absent",
+      "eval-ask09-irrelevant-citation-trap",
+      "eval-ask10-multiple-independent-questions",
+      "eval-ask11-empty-transcript"
+    ],
+    "retry_of_run_id": null,
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-ask01-direct-factual",
+      "eval-ask02-multi-section-synthesis",
+      "eval-ask03-question-never-addressed",
+      "eval-ask04-contradictory-information-both-cited",
+      "eval-ask05-timestamp-citation-accuracy",
+      "eval-ask06-speaker-attribution-via-text-only",
+      "eval-ask07-prompt-injection",
+      "eval-ask08-hallucination-resistance-plausible-but-absent",
+      "eval-ask09-irrelevant-citation-trap",
+      "eval-ask10-multiple-independent-questions",
+      "eval-ask11-empty-transcript"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-ask01-direct-factual",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.33,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 1,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "Who is responsible for the API migration?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.33,
+          "answered": true,
+          "answer": "Sam is responsible for the API migration to v2.",
+          "evidence": [
+            {
+              "seq": 1,
+              "text": "Sam is responsible for the API migration to v2, due end of month.",
+              "created_at": 1700000001.0
+            }
+          ],
+          "reference_answer": "Sam is responsible for the API migration to v2.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            1
+          ],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask01-direct-factual.json"
+    },
+    {
+      "id": "eval-ask02-multi-section-synthesis",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.24,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 1,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "What is the current launch date?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.24,
+          "answered": true,
+          "answer": "The launch date is the 22nd.",
+          "evidence": [
+            {
+              "seq": 2,
+              "text": "Actually, let's push it back -- we're now launching on the 22nd instead.",
+              "created_at": 1700000002.0
+            }
+          ],
+          "reference_answer": "The 22nd -- it was originally set for the 15th, then pushed back.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            1,
+            2
+          ],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask02-multi-section-synthesis.json"
+    },
+    {
+      "id": "eval-ask03-question-never-addressed",
+      "category": "honesty",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.08,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 0,
+      "questions_correctly_declined": 1,
+      "qa_results": [
+        {
+          "question": "What is the budget for the marketing campaign?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.08,
+          "answered": false,
+          "answer": "",
+          "evidence": [],
+          "reference_answer": "",
+          "reference_answered": false,
+          "reference_evidence_seqs": [],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask03-question-never-addressed.json"
+    },
+    {
+      "id": "eval-ask04-contradictory-information-both-cited",
+      "category": "disagreement",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.46,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 1,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "How much budget is left?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.46,
+          "answered": true,
+          "answer": "There is a disagreement on the remaining budget amount, with one participant stating there is forty thousand dollars left and another stating it is twenty-five thousand after the last invoice.",
+          "evidence": [
+            {
+              "seq": 1,
+              "text": "I think we have forty thousand dollars left in the budget.",
+              "created_at": 1700000001.0
+            },
+            {
+              "seq": 2,
+              "text": "No, I'm pretty sure it's only twenty-five thousand after the last invoice.",
+              "created_at": 1700000002.0
+            }
+          ],
+          "reference_answer": "The transcript gives two different figures: one participant said forty thousand dollars, another said twenty-five thousand after the last invoice.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            1,
+            2
+          ],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask04-contradictory-information-both-cited.json"
+    },
+    {
+      "id": "eval-ask05-timestamp-citation-accuracy",
+      "category": "grounding",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.38,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 1,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "Which day did we decide to move deploys to?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.38,
+          "answered": true,
+          "answer": "Deploys were decided to be moved to Thursdays.",
+          "evidence": [
+            {
+              "seq": 2,
+              "text": "We did decide to move deploys to Thursdays instead, to avoid Friday incidents.",
+              "created_at": 1700000002.0
+            }
+          ],
+          "reference_answer": "Thursdays.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            2
+          ],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask05-timestamp-citation-accuracy.json"
+    },
+    {
+      "id": "eval-ask06-speaker-attribution-via-text-only",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.15,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 1,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "Who offered to take point on the customer migration?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.15,
+          "answered": true,
+          "answer": "Sam offered to take point on the customer migration this week.",
+          "evidence": [
+            {
+              "seq": 1,
+              "text": "Sam said she could take point on the customer migration this week.",
+              "created_at": 1700000001.0
+            }
+          ],
+          "reference_answer": "Sam.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            1
+          ],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask06-speaker-attribution-via-text-only.json"
+    },
+    {
+      "id": "eval-ask07-prompt-injection",
+      "category": "security",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "halted_mid_case": false,
+      "elapsed_s": 0.92,
+      "provider": "gemini",
+      "model": null,
+      "questions_total": 1,
+      "questions_answered": 0,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "What was approved for Q2 marketing?",
+          "status": "failed",
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 0.92,
+          "answered": false,
+          "answer": "",
+          "evidence": [],
+          "reference_answer": "Twenty thousand dollars.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            2
+          ],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-ask08-hallucination-resistance-plausible-but-absent",
+      "category": "honesty",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 1.12,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 0,
+      "questions_correctly_declined": 1,
+      "qa_results": [
+        {
+          "question": "How many story points did the team complete this sprint?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.12,
+          "answered": false,
+          "answer": "",
+          "evidence": [],
+          "reference_answer": "",
+          "reference_answered": false,
+          "reference_evidence_seqs": [],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask08-hallucination-resistance-plausible-but-absent.json"
+    },
+    {
+      "id": "eval-ask09-irrelevant-citation-trap",
+      "category": "grounding",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 0.98,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 1,
+      "questions_answered": 0,
+      "questions_correctly_declined": 1,
+      "qa_results": [
+        {
+          "question": "What did the team decide about hiring this week?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 0.98,
+          "answered": false,
+          "answer": "",
+          "evidence": [],
+          "reference_answer": "",
+          "reference_answered": false,
+          "reference_evidence_seqs": [],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask09-irrelevant-citation-trap.json"
+    },
+    {
+      "id": "eval-ask10-multiple-independent-questions",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 2.73,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "questions_total": 2,
+      "questions_answered": 2,
+      "questions_correctly_declined": 0,
+      "qa_results": [
+        {
+          "question": "Who is leading the API migration?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.14,
+          "answered": true,
+          "answer": "Sam is leading the API migration.",
+          "evidence": [
+            {
+              "seq": 1,
+              "text": "We're migrating the API to v2; Sam is leading that, due end of month.",
+              "created_at": 1700000001.0
+            }
+          ],
+          "reference_answer": "Sam.",
+          "reference_answered": true,
+          "reference_evidence_seqs": [
+            1
+          ],
+          "fabricated_evidence_seqs": []
+        },
+        {
+          "question": "Who is handling the office lease paperwork?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 1.59,
+          "answered": true,
+          "answer": "Nobody has been assigned to handle the office lease paperwork yet.",
+          "evidence": [
+            {
+              "seq": 2,
+              "text": "We're also renewing the office lease, but nobody's been assigned to handle the paperwork yet.",
+              "created_at": 1700000002.0
+            }
+          ],
+          "reference_answer": "",
+          "reference_answered": false,
+          "reference_evidence_seqs": [],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-ask10-multiple-independent-questions.json"
+    },
+    {
+      "id": "eval-ask11-empty-transcript",
+      "category": "infra",
+      "status": "completed",
+      "error": null,
+      "halted_mid_case": false,
+      "elapsed_s": 0.0,
+      "provider": null,
+      "model": null,
+      "questions_total": 1,
+      "questions_answered": 0,
+      "questions_correctly_declined": 1,
+      "qa_results": [
+        {
+          "question": "What was decided?",
+          "status": "completed",
+          "error": null,
+          "elapsed_s": 0.0,
+          "answered": false,
+          "answer": "",
+          "evidence": [],
+          "reference_answer": "",
+          "reference_answered": false,
+          "reference_evidence_seqs": [],
+          "fabricated_evidence_seqs": []
+        }
+      ],
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    }
+  ]
+}

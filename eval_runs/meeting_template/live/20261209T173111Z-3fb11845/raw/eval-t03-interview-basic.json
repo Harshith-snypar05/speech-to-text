@@ -1,0 +1,31 @@
+{
+  "questions_asked": [
+    {
+      "text": "Can you walk me through how you'd design a rate limiter?",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "candidate_responses": [
+    {
+      "text": "Described a token-bucket approach with Redis.",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "follow_ups": [
+    {
+      "text": "Send the take-home assignment tomorrow.",
+      "owner": "Dana",
+      "date": "",
+      "evidence_seqs": [
+        3
+      ]
+    }
+  ],
+  "uncertainties": [
+    "The specific date for sending the take-home assignment was not stated, only 'tomorrow'."
+  ]
+}

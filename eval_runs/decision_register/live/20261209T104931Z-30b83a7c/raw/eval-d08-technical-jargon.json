@@ -1,0 +1,16 @@
+{
+  "decisions": [
+    {
+      "text": "Add a composite index on tenant_id and created_at to fix the slow query",
+      "rationale": "to fix the slow query",
+      "owner": "Dana",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No date was explicitly stated for the database migration decision."
+  ]
+}

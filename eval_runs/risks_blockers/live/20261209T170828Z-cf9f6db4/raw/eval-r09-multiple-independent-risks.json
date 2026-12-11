@@ -1,0 +1,31 @@
+{
+  "risks": [
+    {
+      "issue": "Blocked on the API keys",
+      "kind": "blocker",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "issue": "Risk the vendor contract won't renew",
+      "kind": "risk",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No owner was stated for the blocked API keys issue.",
+    "The risk of the vendor contract not renewing is speculative and unconfirmed.",
+    "No owner was stated for the vendor contract renewal risk."
+  ]
+}

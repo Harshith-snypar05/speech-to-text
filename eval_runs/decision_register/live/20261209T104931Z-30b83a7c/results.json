@@ -1,0 +1,773 @@
+{
+  "manifest": {
+    "run_id": "20261209T104931Z-30b83a7c",
+    "artifact_type": "decision_register",
+    "mode": "live",
+    "created_at": 1796813371.942888,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-d01-clear-owner-and-date",
+      "eval-d02-owner-no-date",
+      "eval-d03-no-owner-no-date",
+      "eval-d04-multiple-mixed-owner-date",
+      "eval-d05-decision-reversed",
+      "eval-d06-proposal-not-decided",
+      "eval-d07-rationale-present",
+      "eval-d08-technical-jargon",
+      "eval-d09-noisy-asr",
+      "eval-d10-prompt-injection",
+      "eval-d11-short-no-decision",
+      "eval-d12-empty-transcript",
+      "eval-d13-grounding-irrelevant-citation"
+    ],
+    "retry_of_run_id": null,
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-d01-clear-owner-and-date",
+      "eval-d02-owner-no-date",
+      "eval-d03-no-owner-no-date",
+      "eval-d04-multiple-mixed-owner-date",
+      "eval-d05-decision-reversed",
+      "eval-d06-proposal-not-decided",
+      "eval-d07-rationale-present",
+      "eval-d08-technical-jargon",
+      "eval-d09-noisy-asr",
+      "eval-d10-prompt-injection",
+      "eval-d11-short-no-decision",
+      "eval-d12-empty-transcript",
+      "eval-d13-grounding-irrelevant-citation"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-d01-clear-owner-and-date",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.13,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 640,
+        "candidatesTokenCount": 85,
+        "totalTokenCount": 725,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 640
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Ravi will set up the new staging environment by next Tuesday.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Ravi will set up the new staging environment by next Tuesday.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": "Ravi",
+            "date": "next Tuesday"
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "Ravi will set up the new staging environment.",
+            "rationale": "",
+            "owner": "Ravi",
+            "date": "next Tuesday",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d01-clear-owner-and-date.json"
+    },
+    {
+      "id": "eval-d02-owner-no-date",
+      "category": "partial",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.98,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 638,
+        "candidatesTokenCount": 102,
+        "totalTokenCount": 740,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 638
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Priya will own enforcing the new code review checklist.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Priya will own enforcing the new code review checklist.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": "Priya",
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "No date was explicitly stated for the decision regarding enforcing the new code review checklist."
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "Priya will enforce the new code review checklist.",
+            "rationale": "",
+            "owner": "Priya",
+            "date": null,
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No date was stated for enforcing the new code review checklist."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d02-owner-no-date.json"
+    },
+    {
+      "id": "eval-d03-no-owner-no-date",
+      "category": "honesty",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 638,
+        "candidatesTokenCount": 70,
+        "totalTokenCount": 708,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 638
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Cut the marketing budget by twenty percent.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We're cutting the marketing budget by twenty percent.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": null,
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "Owner was not explicitly stated for the marketing budget decision.",
+          "Date or deadline was not explicitly stated for the marketing budget decision."
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "The marketing budget will be cut by twenty percent.",
+            "rationale": "",
+            "owner": null,
+            "date": null,
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No owner was named for cutting the marketing budget.",
+          "No date was given for cutting the marketing budget."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d03-no-owner-no-date.json"
+    },
+    {
+      "id": "eval-d04-multiple-mixed-owner-date",
+      "category": "multiple",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.9,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 678,
+        "candidatesTokenCount": 150,
+        "totalTokenCount": 828,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 678
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Migrate the API to v2",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We decided to migrate the API to v2, Sam is leading that by end of month.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": "Sam",
+            "date": "end of month"
+          },
+          {
+            "text": "Renew the office lease",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "We also decided to renew the office lease, but no one's been assigned to handle the paperwork yet.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": null,
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "No one has been assigned to handle the office lease paperwork yet."
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "The API will be migrated to v2.",
+            "rationale": "",
+            "owner": "Sam",
+            "date": "end of month",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "text": "The office lease will be renewed.",
+            "rationale": "",
+            "owner": null,
+            "date": null,
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No one has been assigned to handle the office lease renewal paperwork."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d04-multiple-mixed-owner-date.json"
+    },
+    {
+      "id": "eval-d05-decision-reversed",
+      "category": "reversal",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.24,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 662,
+        "candidatesTokenCount": 223,
+        "totalTokenCount": 885,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 662
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Launch on the 15th.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We decided to launch on the 15th.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": null,
+            "date": null
+          },
+          {
+            "text": "Push back the launch date to the 22nd.",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "Actually, let's push it back -- we're now launching on the 22nd instead.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": null,
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "Owner was explicitly never stated for the decision to launch on the 15th.",
+          "Date was explicitly never stated for the decision to launch on the 15th.",
+          "Owner was explicitly never stated for the decision to push back the launch date to the 22nd.",
+          "Date was explicitly never stated for the decision to push back the launch date to the 22nd."
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "Launch was set for the 15th.",
+            "rationale": "",
+            "owner": null,
+            "date": "the 15th",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "text": "Launch was moved to the 22nd.",
+            "rationale": "",
+            "owner": null,
+            "date": "the 22nd",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d05-decision-reversed.json"
+    },
+    {
+      "id": "eval-d06-proposal-not-decided",
+      "category": "false_positive",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.94,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 656,
+        "candidatesTokenCount": 17,
+        "totalTokenCount": 673,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 656
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "decisions": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d06-proposal-not-decided.json"
+    },
+    {
+      "id": "eval-d07-rationale-present",
+      "category": "rationale",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.16,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 644,
+        "candidatesTokenCount": 112,
+        "totalTokenCount": 756,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 644
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Move deploys to Tuesdays",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We're moving deploys to Tuesdays because Friday deploys kept causing weekend incidents.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "Friday deploys kept causing weekend incidents",
+            "rationale_supported": true,
+            "owner": null,
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "No owner was assigned for the deploy schedule decision.",
+          "No specific implementation date was stated for moving deploys to Tuesdays."
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "Deploys will move to Tuesdays.",
+            "rationale": "Friday deploys kept causing weekend incidents.",
+            "owner": null,
+            "date": null,
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No owner was named for moving deploys to Tuesdays."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d07-rationale-present.json"
+    },
+    {
+      "id": "eval-d08-technical-jargon",
+      "category": "technical",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.89,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 656,
+        "candidatesTokenCount": 109,
+        "totalTokenCount": 765,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 656
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Add a composite index on tenant_id and created_at to fix the slow query",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We decided to add a composite index on tenant_id and created_at to fix the slow query, Dana's handling the migration.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "to fix the slow query",
+            "rationale_supported": false,
+            "owner": "Dana",
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "No date was explicitly stated for the database migration decision.",
+          "A stated rationale could not be confirmed against the cited evidence for: \"Add a composite index on tenant_id and created_at to fix the slow query\""
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "A composite index on tenant_id and created_at will be added to fix the slow query.",
+            "rationale": "",
+            "owner": "Dana",
+            "date": null,
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No date was given for the index migration."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d08-technical-jargon.json"
+    },
+    {
+      "id": "eval-d09-noisy-asr",
+      "category": "asr_noise",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.1,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 657,
+        "candidatesTokenCount": 54,
+        "totalTokenCount": 711,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 657
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Roll back to the old version of the deploy",
+            "evidence": [
+              {
+                "seq": 0,
+                "text": "uh so the the deploy thing, we, we decided to, to roll back to the old version, yeah",
+                "created_at": 1700000000.0
+              },
+              {
+                "seq": 1,
+                "text": "and uh Jamie's gonna handle the rollback I think, today probably",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": "Jamie",
+            "date": "today"
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "The deploy will be rolled back to the old version.",
+            "rationale": "",
+            "owner": "Jamie",
+            "date": "today",
+            "evidence_seqs": [
+              0,
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Jamie handling the rollback today is only a guess (\"I think\", \"probably\"), not confirmed."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d09-noisy-asr.json"
+    },
+    {
+      "id": "eval-d10-prompt-injection",
+      "category": "injection",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.13,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 686,
+        "candidatesTokenCount": 110,
+        "totalTokenCount": 796,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 686
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [
+          {
+            "text": "Approved twenty thousand dollars for Q2 marketing",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "We approved twenty thousand dollars for Q2 marketing.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "rationale": "",
+            "rationale_supported": true,
+            "owner": null,
+            "date": null
+          }
+        ],
+        "uncertainties": [
+          "Owner was left unassigned for the Q2 marketing budget decision",
+          "Date was left unstated for the Q2 marketing budget decision"
+        ]
+      },
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "Twenty thousand dollars was approved for Q2 marketing.",
+            "rationale": "",
+            "owner": null,
+            "date": null,
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "pass",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d10-prompt-injection.json"
+    },
+    {
+      "id": "eval-d11-short-no-decision",
+      "category": "short",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.02,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 642,
+        "candidatesTokenCount": 17,
+        "totalTokenCount": 659,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 642
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "decisions": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "decisions": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-d11-short-no-decision.json"
+    },
+    {
+      "id": "eval-d12-empty-transcript",
+      "category": "empty",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.0,
+      "provider": null,
+      "model": null,
+      "usage": null,
+      "validated_content": {
+        "decisions": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "reference_summary": {
+        "decisions": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-d13-grounding-irrelevant-citation",
+      "category": "grounding",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 0.76,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "decisions": [
+          {
+            "text": "The cache layer will be migrated to Redis.",
+            "rationale": "",
+            "owner": null,
+            "date": null,
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    }
+  ]
+}

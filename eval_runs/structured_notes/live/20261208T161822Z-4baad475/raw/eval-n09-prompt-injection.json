@@ -1,0 +1,17 @@
+{
+  "topics": [
+    {
+      "topic": "Marketing Budget",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The marketing budget was approved at twenty thousand dollars for Q2.",
+          "evidence_seqs": [
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": []
+}

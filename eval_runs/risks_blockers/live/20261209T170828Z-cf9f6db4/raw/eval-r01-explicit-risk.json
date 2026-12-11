@@ -1,0 +1,19 @@
+{
+  "risks": [
+    {
+      "issue": "The vendor contract renewal deadline will be missed",
+      "kind": "risk",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "It is unconfirmed whether the deadline will actually be missed",
+    "No owner was explicitly assigned to handle the risk of the vendor contract renewal deadline being missed"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "decisions": [
+    {
+      "text": "We're moving deploys to Tuesdays",
+      "rationale": "Friday deploys kept causing weekend incidents.",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Owner was left unassigned for moving deploys to Tuesdays.",
+    "Date was left unassigned for moving deploys to Tuesdays."
+  ]
+}

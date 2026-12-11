@@ -1,9 +1,16 @@
 import { config } from "./config";
 import { apiMessage } from "./friendly-errors";
 import type {
-  AdminAnalytics, AdminSessionItem, AdminUserItem,
-  AuthResult, BillingDetails, RegisterResult, Delivery, PaymentMethod, PaymentRow, Plans, SessionItem, SettingsResponse, SharedView,
-  Subscription, UsageSession, UsageSummary, User,
+  AdminAnalytics, AdminSessionItem, AdminUserItem, ActionItemsArtifact, ActionItemsContent, ActionItemsContentInput, ActionItemsVersionItem,
+  AskTurn,
+  AuthResult, BillingDetails, RegisterResult, Delivery, DecisionsArtifact, DecisionRegisterContent, DecisionRegisterContentInput, DecisionsVersionItem,
+  FeedbackEntry, FeedbackInput,
+  NotesArtifact, NotesContent, NotesContentInput, NotesVersionItem, OpenQuestionsArtifact, OpenQuestionsContent, OpenQuestionsContentInput, OpenQuestionsVersionItem,
+  PaymentMethod, PaymentRow, Plans, RisksArtifact, RisksContent, RisksContentInput, RisksVersionItem,
+  SessionItem, SettingsResponse, SharedView,
+  SummaryArtifact, SummaryContent, SummaryContentInput, SummaryVersionItem,
+  Subscription, TemplateArtifact, TemplateContent, TemplateContentInput, TemplateVersionItem,
+  UsageSession, UsageSummary, User, VersionCompareResult,
 } from "./types";
 
 /**
@@ -85,6 +92,128 @@ export const api = {
   share: (t: string, id: string) => request<SessionItem>(`/v1/sessions/${sid(id)}/share`, { method: "POST", token: t }),
   unshare: (t: string, id: string) => request<SessionItem>(`/v1/sessions/${sid(id)}/share`, { method: "DELETE", token: t }),
   shared: (token: string) => request<SharedView>(`/v1/shared/${encodeURIComponent(token)}`),
+
+  generateSummary: (t: string, id: string) => request<SummaryArtifact>(`/v1/sessions/${sid(id)}/summary`, { method: "POST", token: t }),
+  getSummary: (t: string, id: string) => request<SummaryArtifact>(`/v1/sessions/${sid(id)}/summary`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctSummary: (t: string, id: string, version: number, content: SummaryContentInput) =>
+    request<SummaryArtifact>(`/v1/sessions/${sid(id)}/summary`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateSummary: (t: string, id: string) => request<SummaryArtifact>(`/v1/sessions/${sid(id)}/summary/regenerate`, { method: "POST", token: t }),
+  summaryVersions: (t: string, id: string) =>
+    request<{ versions: SummaryVersionItem[] }>(`/v1/sessions/${sid(id)}/summary/versions`, { token: t }).then((r) => r.versions),
+  summaryVersionDetail: (t: string, id: string, version: number) =>
+    request<SummaryArtifact>(`/v1/sessions/${sid(id)}/summary/versions/${version}`, { token: t }),
+  compareSummaryVersions: (t: string, id: string, a: number, b: number) =>
+    request<VersionCompareResult<SummaryContent>>(`/v1/sessions/${sid(id)}/summary/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  generateNotes: (t: string, id: string) => request<NotesArtifact>(`/v1/sessions/${sid(id)}/notes`, { method: "POST", token: t }),
+  getNotes: (t: string, id: string) => request<NotesArtifact>(`/v1/sessions/${sid(id)}/notes`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctNotes: (t: string, id: string, version: number, content: NotesContentInput) =>
+    request<NotesArtifact>(`/v1/sessions/${sid(id)}/notes`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateNotes: (t: string, id: string) => request<NotesArtifact>(`/v1/sessions/${sid(id)}/notes/regenerate`, { method: "POST", token: t }),
+  notesVersions: (t: string, id: string) =>
+    request<{ versions: NotesVersionItem[] }>(`/v1/sessions/${sid(id)}/notes/versions`, { token: t }).then((r) => r.versions),
+  notesVersionDetail: (t: string, id: string, version: number) =>
+    request<NotesArtifact>(`/v1/sessions/${sid(id)}/notes/versions/${version}`, { token: t }),
+  compareNotesVersions: (t: string, id: string, a: number, b: number) =>
+    request<VersionCompareResult<NotesContent>>(`/v1/sessions/${sid(id)}/notes/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  generateDecisions: (t: string, id: string) => request<DecisionsArtifact>(`/v1/sessions/${sid(id)}/decisions`, { method: "POST", token: t }),
+  getDecisions: (t: string, id: string) => request<DecisionsArtifact>(`/v1/sessions/${sid(id)}/decisions`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctDecisions: (t: string, id: string, version: number, content: DecisionRegisterContentInput) =>
+    request<DecisionsArtifact>(`/v1/sessions/${sid(id)}/decisions`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateDecisions: (t: string, id: string) => request<DecisionsArtifact>(`/v1/sessions/${sid(id)}/decisions/regenerate`, { method: "POST", token: t }),
+  decisionsVersions: (t: string, id: string) =>
+    request<{ versions: DecisionsVersionItem[] }>(`/v1/sessions/${sid(id)}/decisions/versions`, { token: t }).then((r) => r.versions),
+  decisionsVersionDetail: (t: string, id: string, version: number) =>
+    request<DecisionsArtifact>(`/v1/sessions/${sid(id)}/decisions/versions/${version}`, { token: t }),
+  compareDecisionsVersions: (t: string, id: string, a: number, b: number) =>
+    request<VersionCompareResult<DecisionRegisterContent>>(`/v1/sessions/${sid(id)}/decisions/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  generateActionItems: (t: string, id: string) => request<ActionItemsArtifact>(`/v1/sessions/${sid(id)}/action-items`, { method: "POST", token: t }),
+  getActionItems: (t: string, id: string) => request<ActionItemsArtifact>(`/v1/sessions/${sid(id)}/action-items`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctActionItems: (t: string, id: string, version: number, content: ActionItemsContentInput) =>
+    request<ActionItemsArtifact>(`/v1/sessions/${sid(id)}/action-items`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateActionItems: (t: string, id: string) => request<ActionItemsArtifact>(`/v1/sessions/${sid(id)}/action-items/regenerate`, { method: "POST", token: t }),
+  actionItemsVersions: (t: string, id: string) =>
+    request<{ versions: ActionItemsVersionItem[] }>(`/v1/sessions/${sid(id)}/action-items/versions`, { token: t }).then((r) => r.versions),
+  actionItemsVersionDetail: (t: string, id: string, version: number) =>
+    request<ActionItemsArtifact>(`/v1/sessions/${sid(id)}/action-items/versions/${version}`, { token: t }),
+  compareActionItemsVersions: (t: string, id: string, a: number, b: number) =>
+    request<VersionCompareResult<ActionItemsContent>>(`/v1/sessions/${sid(id)}/action-items/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  generateRisks: (t: string, id: string) => request<RisksArtifact>(`/v1/sessions/${sid(id)}/risks`, { method: "POST", token: t }),
+  getRisks: (t: string, id: string) => request<RisksArtifact>(`/v1/sessions/${sid(id)}/risks`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctRisks: (t: string, id: string, version: number, content: RisksContentInput) =>
+    request<RisksArtifact>(`/v1/sessions/${sid(id)}/risks`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateRisks: (t: string, id: string) => request<RisksArtifact>(`/v1/sessions/${sid(id)}/risks/regenerate`, { method: "POST", token: t }),
+  risksVersions: (t: string, id: string) =>
+    request<{ versions: RisksVersionItem[] }>(`/v1/sessions/${sid(id)}/risks/versions`, { token: t }).then((r) => r.versions),
+  risksVersionDetail: (t: string, id: string, version: number) =>
+    request<RisksArtifact>(`/v1/sessions/${sid(id)}/risks/versions/${version}`, { token: t }),
+  compareRisksVersions: (t: string, id: string, a: number, b: number) =>
+    request<VersionCompareResult<RisksContent>>(`/v1/sessions/${sid(id)}/risks/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  generateOpenQuestions: (t: string, id: string) => request<OpenQuestionsArtifact>(`/v1/sessions/${sid(id)}/open-questions`, { method: "POST", token: t }),
+  getOpenQuestions: (t: string, id: string) => request<OpenQuestionsArtifact>(`/v1/sessions/${sid(id)}/open-questions`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctOpenQuestions: (t: string, id: string, version: number, content: OpenQuestionsContentInput) =>
+    request<OpenQuestionsArtifact>(`/v1/sessions/${sid(id)}/open-questions`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateOpenQuestions: (t: string, id: string) => request<OpenQuestionsArtifact>(`/v1/sessions/${sid(id)}/open-questions/regenerate`, { method: "POST", token: t }),
+  openQuestionsVersions: (t: string, id: string) =>
+    request<{ versions: OpenQuestionsVersionItem[] }>(`/v1/sessions/${sid(id)}/open-questions/versions`, { token: t }).then((r) => r.versions),
+  openQuestionsVersionDetail: (t: string, id: string, version: number) =>
+    request<OpenQuestionsArtifact>(`/v1/sessions/${sid(id)}/open-questions/versions/${version}`, { token: t }),
+  compareOpenQuestionsVersions: (t: string, id: string, a: number, b: number) =>
+    request<VersionCompareResult<OpenQuestionsContent>>(`/v1/sessions/${sid(id)}/open-questions/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  // Ask This Meeting (Phase 2, Milestone 7): not versioned -- just "ask" (appends a turn) and "history" (lists
+  // every turn asked so far for this session), no correct/regenerate.
+  askQuestion: (t: string, id: string, question: string) =>
+    request<AskTurn>(`/v1/sessions/${sid(id)}/ask`, { method: "POST", token: t, body: { question } }),
+  askHistory: (t: string, id: string) =>
+    request<{ turns: AskTurn[] }>(`/v1/sessions/${sid(id)}/ask`, { token: t }).then((r) => r.turns),
+
+  // Meeting Templates (Phase 2, Milestone 8): same generate/get/correct/regenerate/versions shape as every
+  // other milestone, parameterized by `templateName` in the URL instead of a fixed path.
+  listTemplates: (t: string, id: string) =>
+    request<{ templates: string[] }>(`/v1/sessions/${sid(id)}/templates`, { token: t }).then((r) => r.templates),
+  generateTemplate: (t: string, id: string, templateName: string) =>
+    request<TemplateArtifact>(`/v1/sessions/${sid(id)}/templates/${templateName}`, { method: "POST", token: t }),
+  getTemplate: (t: string, id: string, templateName: string) =>
+    request<TemplateArtifact>(`/v1/sessions/${sid(id)}/templates/${templateName}`, { token: t }),
+  // `version` names the exact version being corrected (never "whichever is current") -- the server targets it
+  // by that identity, not by array position.
+  correctTemplate: (t: string, id: string, templateName: string, version: number, content: TemplateContentInput) =>
+    request<TemplateArtifact>(`/v1/sessions/${sid(id)}/templates/${templateName}`, { method: "PUT", token: t, body: { version, content } }),
+  regenerateTemplate: (t: string, id: string, templateName: string) =>
+    request<TemplateArtifact>(`/v1/sessions/${sid(id)}/templates/${templateName}/regenerate`, { method: "POST", token: t }),
+  templateVersions: (t: string, id: string, templateName: string) =>
+    request<{ versions: TemplateVersionItem[] }>(`/v1/sessions/${sid(id)}/templates/${templateName}/versions`, { token: t }).then((r) => r.versions),
+  templateVersionDetail: (t: string, id: string, templateName: string, version: number) =>
+    request<TemplateArtifact>(`/v1/sessions/${sid(id)}/templates/${templateName}/versions/${version}`, { token: t }),
+  compareTemplateVersions: (t: string, id: string, templateName: string, a: number, b: number) =>
+    request<VersionCompareResult<TemplateContent>>(`/v1/sessions/${sid(id)}/templates/${templateName}/versions/compare?a=${a}&b=${b}`, { token: t }),
+
+  // Evaluation Feedback (Phase 2, Milestone 9): flag a specific generated item -- a versioned artifact (by
+  // artifact_type+version) or an Ask This Meeting turn (by artifact_type:"ask"+turn_id) -- as
+  // incorrect/incomplete/unsupported/useful. Append-only, scoped to one session, same auth as every other call.
+  submitArtifactFeedback: (t: string, id: string, feedback: FeedbackInput) =>
+    request<FeedbackEntry>(`/v1/sessions/${sid(id)}/feedback`, { method: "POST", token: t, body: feedback }),
+  listArtifactFeedback: (t: string, id: string) =>
+    request<{ feedback: FeedbackEntry[] }>(`/v1/sessions/${sid(id)}/feedback`, { token: t }).then((r) => r.feedback),
+  deleteArtifactFeedback: (t: string, id: string, feedbackId: string) =>
+    request<void>(`/v1/sessions/${sid(id)}/feedback/${feedbackId}`, { method: "DELETE", token: t }),
 
   // Admin endpoints
   adminAnalytics: (t: string) => request<AdminAnalytics>("/v1/admin/analytics", { token: t }),

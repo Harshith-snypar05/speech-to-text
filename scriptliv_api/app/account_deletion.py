@@ -53,6 +53,17 @@ def _by_user(coll):
     return run
 
 
+def _by_owner(coll):
+    """Phase 2 intelligence collections (`artifacts`, `qa_turns`, `feedback`) are keyed by `owner_id`, not
+    `user_id` -- a different field name than every other per-account collection in this module. `feedback`
+    specifically also holds unrelated, intentionally-retained product-feedback documents from
+    `routers.account.send_feedback`, which use `user_id` (see RETAINED in test_account_deletion.py) -- querying
+    `owner_id` here can never match those, by construction, since they have no such field."""
+    def run(db, uid):
+        db[coll].delete_many({"owner_id": uid})
+    return run
+
+
 def _delete_subscription(db, uid):
     sub = db.subscriptions.find_one({"user_id": uid}) or {}
     if sub.get("plan", "basic") != "basic" and not sub.get("cancel_at_period_end"):
@@ -74,6 +85,10 @@ def _delete_usage_lock(db, uid):
 STAGES = [
     ("transcript_events", _delete_transcripts),
     ("sessions", _delete_sessions),
+    ("artifacts", _by_owner("artifacts")),       # Phase 2 M1-M8 generated/corrected content (summaries, decisions, etc.)
+    ("qa_turns", _by_owner("qa_turns")),          # Phase 2 M7 Ask This Meeting history
+    ("feedback", _by_owner("feedback")),          # Phase 2 M9 artifact/turn feedback -- NOT the unrelated
+                                                    # user_id-keyed product-feedback mailbox, see _by_owner's docstring
     ("usage_minutes", _delete_usage_minutes),
     ("usage_sessions", _by_user("usage_sessions")),
     ("usage_ledger", _by_user("usage_ledger")),

@@ -1,0 +1,16 @@
+{
+  "Who is leading the API migration?": {
+    "answered": true,
+    "answer": "Sam is leading the API migration.",
+    "evidence_seqs": [
+      1
+    ]
+  },
+  "Who is handling the office lease paperwork?": {
+    "answered": true,
+    "answer": "Nobody has been assigned to handle the office lease paperwork yet.",
+    "evidence_seqs": [
+      2
+    ]
+  }
+}

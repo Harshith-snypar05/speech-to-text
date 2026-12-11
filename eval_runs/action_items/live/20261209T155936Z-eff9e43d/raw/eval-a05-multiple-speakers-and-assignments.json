@@ -1,0 +1,23 @@
+{
+  "action_items": [
+    {
+      "task": "Priya will send the deck by Friday.",
+      "owner": "Priya",
+      "due_date": "Friday",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "task": "Sam will book the venue next week.",
+      "owner": "Sam",
+      "due_date": "next week",
+      "status": "open",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": []
+}

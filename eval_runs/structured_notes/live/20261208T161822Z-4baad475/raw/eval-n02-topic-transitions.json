@@ -1,0 +1,41 @@
+{
+  "topics": [
+    {
+      "topic": "Q1 roadmap",
+      "items": [
+        {
+          "kind": "decision",
+          "text": "The team is committing to the mobile app rewrite as the main Q1 project.",
+          "evidence_seqs": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Office lease",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The lease renewal offer came in ten percent higher than last year.",
+          "evidence_seqs": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Intern program",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "Three intern slots are being opened for the summer.",
+          "evidence_seqs": [
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": []
+}

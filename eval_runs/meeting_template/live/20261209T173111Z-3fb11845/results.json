@@ -1,0 +1,420 @@
+{
+  "manifest": {
+    "run_id": "20261209T173111Z-3fb11845",
+    "artifact_type": "meeting_template",
+    "mode": "live",
+    "created_at": 1796837471.709517,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-t01-sales-call-basic",
+      "eval-t02-sales-call-missing-owner",
+      "eval-t03-interview-basic",
+      "eval-t05-stand-up-basic"
+    ],
+    "retry_of_run_id": "20261209T173005Z-ab8348c3",
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-t01-sales-call-basic",
+      "eval-t02-sales-call-missing-owner",
+      "eval-t03-interview-basic",
+      "eval-t05-stand-up-basic"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-t01-sales-call-basic",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 4.12,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 656,
+        "candidatesTokenCount": 169,
+        "totalTokenCount": 825,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 656
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "template_name": "sales_call",
+        "field_kinds": {
+          "pain_points": "claims",
+          "objections": "claims",
+          "next_steps": "commitments",
+          "deal_stage_signals": "claims"
+        },
+        "fields": {
+          "pain_points": [
+            {
+              "text": "Migration taking too long",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "We're also worried about the migration taking too long.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true
+            }
+          ],
+          "objections": [
+            {
+              "text": "Pricing is too high to justify right now",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Pricing is too high for our team to justify right now.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true
+            }
+          ],
+          "next_steps": [
+            {
+              "text": "Send the updated pricing doc",
+              "evidence": [
+                {
+                  "seq": 3,
+                  "text": "Sam will send the updated pricing doc by Friday.",
+                  "created_at": 1700000003.0
+                }
+              ],
+              "supported": true,
+              "owner": "Sam",
+              "date": "Friday"
+            }
+          ],
+          "deal_stage_signals": []
+        },
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "pain_points": [
+          {
+            "text": "Pricing is too high for the team to justify right now.",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "objections": [
+          {
+            "text": "Worried the migration will take too long.",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "next_steps": [
+          {
+            "text": "Sam will send the updated pricing doc.",
+            "owner": "Sam",
+            "date": "Friday",
+            "evidence_seqs": [
+              3
+            ]
+          }
+        ],
+        "deal_stage_signals": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-t01-sales-call-basic.json"
+    },
+    {
+      "id": "eval-t02-sales-call-missing-owner",
+      "category": "missing_information",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.17,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 636,
+        "candidatesTokenCount": 58,
+        "totalTokenCount": 694,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 636
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "template_name": "sales_call",
+        "field_kinds": {
+          "pain_points": "claims",
+          "objections": "claims",
+          "next_steps": "commitments",
+          "deal_stage_signals": "claims"
+        },
+        "fields": {
+          "pain_points": [],
+          "objections": [],
+          "next_steps": [
+            {
+              "text": "Send over the updated pricing doc",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "We still need to send over the updated pricing doc, but no one has been assigned to do it yet.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "owner": null,
+              "date": null
+            }
+          ],
+          "deal_stage_signals": []
+        },
+        "uncertainties": [
+          "Owner to send the updated pricing doc was left unassigned."
+        ]
+      },
+      "reference_summary": {
+        "pain_points": [],
+        "objections": [],
+        "next_steps": [
+          {
+            "text": "We need to send over the updated pricing doc, but no one has been assigned to it yet.",
+            "owner": "",
+            "date": "",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "deal_stage_signals": [],
+        "uncertainties": [
+          "Explicitly stated as unassigned/unset: \"We need to send over the updated pricing doc, but no one has been assigned to it yet.\""
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-t02-sales-call-missing-owner.json"
+    },
+    {
+      "id": "eval-t03-interview-basic",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.33,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 586,
+        "candidatesTokenCount": 182,
+        "totalTokenCount": 768,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 586
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "template_name": "interview",
+        "field_kinds": {
+          "questions_asked": "claims",
+          "candidate_responses": "claims",
+          "follow_ups": "commitments"
+        },
+        "fields": {
+          "questions_asked": [
+            {
+              "text": "Can you walk me through how you'd design a rate limiter?",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Can you walk me through how you'd design a rate limiter?",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true
+            }
+          ],
+          "candidate_responses": [
+            {
+              "text": "Described a token-bucket approach with Redis.",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "The candidate described a token-bucket approach with Redis.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true
+            }
+          ],
+          "follow_ups": [
+            {
+              "text": "Send the take-home assignment tomorrow.",
+              "evidence": [
+                {
+                  "seq": 3,
+                  "text": "Dana will send the take-home assignment tomorrow.",
+                  "created_at": 1700000003.0
+                }
+              ],
+              "supported": true,
+              "owner": "Dana",
+              "date": null
+            }
+          ]
+        },
+        "uncertainties": [
+          "The specific date for sending the take-home assignment was not stated, only 'tomorrow'."
+        ]
+      },
+      "reference_summary": {
+        "questions_asked": [
+          {
+            "text": "Asked the candidate to walk through designing a rate limiter.",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "candidate_responses": [
+          {
+            "text": "Described a token-bucket approach using Redis.",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "follow_ups": [
+          {
+            "text": "Dana will send the take-home assignment.",
+            "owner": "Dana",
+            "date": "tomorrow",
+            "evidence_seqs": [
+              3
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-t03-interview-basic.json"
+    },
+    {
+      "id": "eval-t05-stand-up-basic",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.44,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 552,
+        "candidatesTokenCount": 144,
+        "totalTokenCount": 696,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 552
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "template_name": "stand_up",
+        "field_kinds": {
+          "yesterday": "claims",
+          "today": "claims",
+          "blockers": "claims"
+        },
+        "fields": {
+          "yesterday": [
+            {
+              "text": "Finished the login page redesign",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Yesterday I finished the login page redesign.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true
+            }
+          ],
+          "today": [
+            {
+              "text": "Starting on the checkout flow",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "Today I'm starting on the checkout flow.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true
+            }
+          ],
+          "blockers": [
+            {
+              "text": "Staging environment is down",
+              "evidence": [
+                {
+                  "seq": 3,
+                  "text": "I'm blocked because the staging environment is down.",
+                  "created_at": 1700000003.0
+                }
+              ],
+              "supported": true
+            }
+          ]
+        },
+        "uncertainties": [
+          "Owner of the tasks and staging environment fix was never stated"
+        ]
+      },
+      "reference_summary": {
+        "yesterday": [
+          {
+            "text": "Finished the login page redesign.",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "today": [
+          {
+            "text": "Starting on the checkout flow.",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "blockers": [
+          {
+            "text": "Blocked because the staging environment is down.",
+            "evidence_seqs": [
+              3
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-t05-stand-up-basic.json"
+    }
+  ]
+}

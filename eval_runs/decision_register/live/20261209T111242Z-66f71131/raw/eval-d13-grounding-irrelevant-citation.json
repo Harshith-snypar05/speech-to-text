@@ -1,0 +1,17 @@
+{
+  "decisions": [
+    {
+      "text": "Migrate the cache layer to Redis",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No owner was assigned for the cache layer migration to Redis.",
+    "No date or deadline was stated for the cache layer migration to Redis."
+  ]
+}

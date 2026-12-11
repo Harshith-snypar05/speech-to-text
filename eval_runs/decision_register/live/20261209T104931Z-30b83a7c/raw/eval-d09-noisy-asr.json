@@ -1,0 +1,15 @@
+{
+  "decisions": [
+    {
+      "text": "Roll back to the old version of the deploy",
+      "rationale": "",
+      "owner": "Jamie",
+      "date": "today",
+      "evidence_seqs": [
+        0,
+        1
+      ]
+    }
+  ],
+  "uncertainties": []
+}

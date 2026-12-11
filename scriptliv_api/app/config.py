@@ -71,6 +71,14 @@ class Settings:
     # deducted. Per-session length caps still apply. Ends by itself; no payment is taken while it runs.
     promo_unlimited_until: float = field(default_factory=lambda: _promo_until(os.environ.get("SCRIPTLIV_PROMO_UNLIMITED_UNTIL", "")))
     cors_origins: list = field(default_factory=lambda: [o for o in os.environ.get("SCRIPTLIV_CORS_ORIGINS", "http://localhost:3100,http://127.0.0.1:3100").split(",") if o])
+    # Meeting-intelligence generation (Phase 2). Provider is swappable (see app/llm_provider.py); only "gemini" exists
+    # today. No key = intelligence endpoints return a clean "not configured" error instead of crashing.
+    llm_provider: str = field(default_factory=lambda: os.environ.get("LLM_PROVIDER", "gemini"))
+    gemini_api_key: str = field(default_factory=lambda: os.environ.get("GEMINI_API_KEY", ""))
+    # gemini-2.0-flash was retired (confirmed via the provider's own 404 body: "no longer available to new
+    # users") -- gemini-3.5-flash-lite is the replacement it names, and the one the Milestone 1 eval harness
+    # ran all 13 cases against successfully (2026-12-08).
+    gemini_model: str = field(default_factory=lambda: os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
 
 
 def get_settings() -> Settings:

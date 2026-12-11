@@ -1,0 +1,29 @@
+{
+  "yesterday": [
+    {
+      "text": "Finished the login page redesign",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "today": [
+    {
+      "text": "Starting on the checkout flow",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "text": "Staging environment is down",
+      "evidence_seqs": [
+        3
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Owner of the tasks and staging environment fix was never stated"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "manifest": {
+    "run_id": "20261209T160630Z-c2938396",
+    "artifact_type": "action_items",
+    "mode": "live",
+    "created_at": 1796832390.1716192,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-a01-explicit-owner-and-deadline",
+      "eval-a09-unsupported-commitment"
+    ],
+    "retry_of_run_id": "20261209T160519Z-e214179e",
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-a01-explicit-owner-and-deadline",
+      "eval-a09-unsupported-commitment"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-a01-explicit-owner-and-deadline",
+      "category": "clear",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 3.5,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Priya will send the deck.",
+            "owner": "Priya",
+            "due_date": "Friday",
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-a09-unsupported-commitment",
+      "category": "false-positive",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 9.6,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 790,
+        "candidatesTokenCount": 18,
+        "totalTokenCount": 808,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 790
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "action_items": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "action_items": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-a09-unsupported-commitment.json"
+    }
+  ]
+}

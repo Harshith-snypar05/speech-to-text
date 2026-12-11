@@ -1,0 +1,20 @@
+{
+  "open_questions": [
+    {
+      "question": "Legal must sign off on the vendor contract before migration can start",
+      "kind": "dependency",
+      "context": "",
+      "related_to": "migration",
+      "responsible": "",
+      "follow_up": "",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No responsible person was assigned to follow up on the legal sign-off for the vendor contract."
+  ]
+}

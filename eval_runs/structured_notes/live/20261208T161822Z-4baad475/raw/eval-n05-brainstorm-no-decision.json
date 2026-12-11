@@ -1,0 +1,41 @@
+{
+  "topics": [
+    {
+      "topic": "Reducing Churn",
+      "items": [
+        {
+          "kind": "proposal",
+          "text": "Add a pause-subscription option instead of forcing cancellation.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "proposal",
+          "text": "Do a win-back email sequence for people who already cancelled.",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "proposal",
+          "text": "Create a cheaper tier for people about to cancel.",
+          "evidence_seqs": [
+            3
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "Cost out the proposed options before the next meeting and make no decisions yet.",
+          "evidence_seqs": [
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No specific plan or option was chosen for reducing churn as of this meeting.",
+    "Exact costs and details for the proposed options are not yet determined."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    {
+      "text": "Ravi will set up the new staging environment by next Tuesday.",
+      "rationale": "",
+      "owner": "Ravi",
+      "date": "next Tuesday",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": []
+}

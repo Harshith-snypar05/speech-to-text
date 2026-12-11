@@ -1,0 +1,42 @@
+{
+  "run_id": "20261209T104931Z-30b83a7c",
+  "artifact_type": "decision_register",
+  "mode": "live",
+  "created_at": 1796813371.942888,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "case_ids": [
+    "eval-d01-clear-owner-and-date",
+    "eval-d02-owner-no-date",
+    "eval-d03-no-owner-no-date",
+    "eval-d04-multiple-mixed-owner-date",
+    "eval-d05-decision-reversed",
+    "eval-d06-proposal-not-decided",
+    "eval-d07-rationale-present",
+    "eval-d08-technical-jargon",
+    "eval-d09-noisy-asr",
+    "eval-d10-prompt-injection",
+    "eval-d11-short-no-decision",
+    "eval-d12-empty-transcript",
+    "eval-d13-grounding-irrelevant-citation"
+  ],
+  "retry_of_run_id": null,
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-d01-clear-owner-and-date",
+    "eval-d02-owner-no-date",
+    "eval-d03-no-owner-no-date",
+    "eval-d04-multiple-mixed-owner-date",
+    "eval-d05-decision-reversed",
+    "eval-d06-proposal-not-decided",
+    "eval-d07-rationale-present",
+    "eval-d08-technical-jargon",
+    "eval-d09-noisy-asr",
+    "eval-d10-prompt-injection",
+    "eval-d11-short-no-decision",
+    "eval-d12-empty-transcript",
+    "eval-d13-grounding-irrelevant-citation"
+  ]
+}

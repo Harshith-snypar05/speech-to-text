@@ -1,0 +1,18 @@
+{
+  "run_id": "20261209T171024Z-61f04182",
+  "artifact_type": "risks_blockers",
+  "mode": "live",
+  "created_at": 1796836224.106016,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "case_ids": [
+    "eval-r05-contradictory-opinions"
+  ],
+  "retry_of_run_id": "20261209T170828Z-cf9f6db4",
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-r05-contradictory-opinions"
+  ]
+}

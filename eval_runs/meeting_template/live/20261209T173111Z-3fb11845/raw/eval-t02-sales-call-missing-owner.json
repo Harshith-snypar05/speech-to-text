@@ -1,0 +1,18 @@
+{
+  "pain_points": [],
+  "objections": [],
+  "next_steps": [
+    {
+      "text": "Send over the updated pricing doc",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "deal_stage_signals": [],
+  "uncertainties": [
+    "Owner to send the updated pricing doc was left unassigned."
+  ]
+}

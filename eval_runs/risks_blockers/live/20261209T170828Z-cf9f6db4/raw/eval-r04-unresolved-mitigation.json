@@ -1,0 +1,19 @@
+{
+  "risks": [
+    {
+      "issue": "Blocked on the API keys",
+      "kind": "blocker",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No plan has been worked out to fix the API keys blocker",
+    "Owner for resolving the API keys blocker was left unassigned"
+  ]
+}

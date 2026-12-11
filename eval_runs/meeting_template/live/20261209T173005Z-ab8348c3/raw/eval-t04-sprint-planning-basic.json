@@ -1,0 +1,27 @@
+{
+  "scope_decisions": [
+    {
+      "text": "The search feature is in scope for this sprint.",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "estimates": [
+    {
+      "text": "The search feature is estimated at 5 points.",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "carry_overs": [
+    {
+      "text": "The reporting bug is being carried over from last sprint.",
+      "evidence_seqs": [
+        3
+      ]
+    }
+  ],
+  "uncertainties": []
+}

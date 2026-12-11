@@ -1,0 +1,10 @@
+{
+  "How much budget is left?": {
+    "answered": true,
+    "answer": "There is a disagreement on the remaining budget amount, with one participant stating there is forty thousand dollars left and another stating it is twenty-five thousand after the last invoice.",
+    "evidence_seqs": [
+      1,
+      2
+    ]
+  }
+}

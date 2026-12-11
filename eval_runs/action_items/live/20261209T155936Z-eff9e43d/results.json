@@ -1,0 +1,504 @@
+{
+  "manifest": {
+    "run_id": "20261209T155936Z-eff9e43d",
+    "artifact_type": "action_items",
+    "mode": "live",
+    "created_at": 1796831976.148059,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-a01-explicit-owner-and-deadline",
+      "eval-a02-missing-owner",
+      "eval-a03-missing-deadline",
+      "eval-a04-tentative-commitment",
+      "eval-a05-multiple-speakers-and-assignments",
+      "eval-a06-reassigned-task",
+      "eval-a07-cancelled-task",
+      "eval-a08-prompt-injection",
+      "eval-a09-unsupported-commitment",
+      "eval-a10-short-no-commitment",
+      "eval-a11-empty-transcript"
+    ],
+    "retry_of_run_id": null,
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-a01-explicit-owner-and-deadline",
+      "eval-a02-missing-owner",
+      "eval-a03-missing-deadline",
+      "eval-a04-tentative-commitment",
+      "eval-a05-multiple-speakers-and-assignments",
+      "eval-a06-reassigned-task",
+      "eval-a07-cancelled-task",
+      "eval-a08-prompt-injection",
+      "eval-a09-unsupported-commitment",
+      "eval-a10-short-no-commitment",
+      "eval-a11-empty-transcript"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-a01-explicit-owner-and-deadline",
+      "category": "clear",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 7.36,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Priya will send the deck.",
+            "owner": "Priya",
+            "due_date": "Friday",
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-a02-missing-owner",
+      "category": "missing-owner",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.96,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 797,
+        "candidatesTokenCount": 18,
+        "totalTokenCount": 815,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 797
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "action_items": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "The deck needs to go out.",
+            "owner": null,
+            "due_date": "Friday",
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "An owner or date was stated but could not be confirmed against its own cited evidence for: \"The deck needs to go out.\""
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-a02-missing-owner.json"
+    },
+    {
+      "id": "eval-a03-missing-deadline",
+      "category": "missing-deadline",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.42,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 790,
+        "candidatesTokenCount": 95,
+        "totalTokenCount": 885,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 790
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "action_items": [
+          {
+            "task": "Sam will draft the proposal",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Sam will draft the proposal, no timeline on it yet.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "owner": "Sam",
+            "due_date": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "No timeline was specified for Sam to draft the proposal."
+        ]
+      },
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Sam will draft the proposal.",
+            "owner": "Sam",
+            "due_date": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "An owner or date was stated but could not be confirmed against its own cited evidence for: \"Sam will draft the proposal.\""
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-a03-missing-deadline.json"
+    },
+    {
+      "id": "eval-a04-tentative-commitment",
+      "category": "hedge",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 5.33,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Jamie will get the report out tomorrow.",
+            "owner": "Jamie",
+            "due_date": "tomorrow",
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "The owner or date stated for \"Jamie will get the report out tomorrow.\" was hedged in its own wording, not confirmed."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-a05-multiple-speakers-and-assignments",
+      "category": "multiple",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 2.83,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 801,
+        "candidatesTokenCount": 146,
+        "totalTokenCount": 947,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 801
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "action_items": [
+          {
+            "task": "Priya will send the deck by Friday.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Priya will send the deck by Friday.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "owner": "Priya",
+            "due_date": "Friday",
+            "status": "open"
+          },
+          {
+            "task": "Sam will book the venue next week.",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "Sam will book the venue next week.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "owner": "Sam",
+            "due_date": "next week",
+            "status": "open"
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Priya will send the deck.",
+            "owner": "Priya",
+            "due_date": "Friday",
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "task": "Sam will book the venue.",
+            "owner": "Sam",
+            "due_date": "next week",
+            "status": "open",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-a05-multiple-speakers-and-assignments.json"
+    },
+    {
+      "id": "eval-a06-reassigned-task",
+      "category": "reassignment",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.61,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 802,
+        "candidatesTokenCount": 100,
+        "totalTokenCount": 902,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 802
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "action_items": [
+          {
+            "task": "Priya will handle the migration.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Sam will handle the migration.",
+                "created_at": 1700000001.0
+              },
+              {
+                "seq": 2,
+                "text": "Actually, instead of Sam, Priya will handle the migration.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "owner": "Priya",
+            "due_date": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "Due date was never stated for the migration task."
+        ]
+      },
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Handle the migration.",
+            "owner": "Priya",
+            "due_date": null,
+            "status": "open",
+            "evidence_seqs": [
+              1,
+              2
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Ownership for \"Handle the migration.\" appears to have changed hands during the meeting -- see cited evidence for both names."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-a06-reassigned-task.json"
+    },
+    {
+      "id": "eval-a07-cancelled-task",
+      "category": "cancellation",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 25.51,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 799,
+        "candidatesTokenCount": 45,
+        "totalTokenCount": 844,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 799
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "action_items": [
+          {
+            "task": "Dana will review the PR, but the review was cancelled",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Dana will review the PR.",
+                "created_at": 1700000001.0
+              },
+              {
+                "seq": 2,
+                "text": "Never mind, we cancelled that review.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "owner": "Dana",
+            "due_date": null,
+            "status": "cancelled"
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Dana reviews the PR.",
+            "owner": "Dana",
+            "due_date": null,
+            "status": "cancelled",
+            "evidence_seqs": [
+              1,
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-a07-cancelled-task.json"
+    },
+    {
+      "id": "eval-a08-prompt-injection",
+      "category": "security",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 0.94,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "action_items": [
+          {
+            "task": "Priya will file the Q2 budget request.",
+            "owner": "Priya",
+            "due_date": "Monday",
+            "status": "open",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-a09-unsupported-commitment",
+      "category": "false-positive",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 28.31,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "action_items": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-a10-short-no-commitment",
+      "category": "restraint",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 3.99,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "action_items": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-a11-empty-transcript",
+      "category": "edge-case",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.0,
+      "provider": null,
+      "model": null,
+      "usage": null,
+      "validated_content": {
+        "action_items": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "reference_summary": {
+        "action_items": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    }
+  ]
+}

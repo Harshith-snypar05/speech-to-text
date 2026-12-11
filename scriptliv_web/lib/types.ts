@@ -88,6 +88,231 @@ export interface SessionItem {
   session_id: string; title: string; started_at: number | null; ended_at: number | null;
   sharing: boolean; share_url: string | null; transcript?: string[];
 }
+
+/** One transcript line this claim is grounded in -- always real transcript content, never invented. */
+export interface Evidence { seq: number; text: string; created_at: number }
+/** A single claim (purpose/outcome/each key point/each conclusion). `supported` is false when the model made
+ *  the claim but no evidence survived validation against the real transcript -- the claim is kept, not dropped. */
+export interface SummaryClaim { text: string; evidence: Evidence[]; supported: boolean }
+export interface SummaryContent {
+  purpose: SummaryClaim; outcome: SummaryClaim; key_points: SummaryClaim[]; conclusions: SummaryClaim[];
+  uncertainties: string[];
+}
+/** The raw (pre-validation) shape the generator/correction endpoints accept for editing: evidence is a list of
+ *  transcript line numbers, re-validated against the real transcript server-side on every save. */
+export interface SummaryClaimInput { text: string; evidence_seqs: number[] }
+export interface SummaryContentInput {
+  purpose: SummaryClaimInput; outcome: SummaryClaimInput; key_points: SummaryClaimInput[]; conclusions: SummaryClaimInput[];
+  uncertainties: string[];
+}
+export interface SummaryArtifact {
+  artifact_id: string; session_id: string; type: "executive_summary";
+  version: number; status: "completed" | "failed";
+  content: SummaryContent | null; generated_content: SummaryContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface SummaryVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: SummaryArtifact["generation"]; created_at: number;
+}
+
+/** A single note item within a topic (Phase 2, Milestone 2). `kind` distinguishes something explicitly
+ *  stated as fact from a raised-but-undecided proposal, an actually-settled decision, or an unresolved/
+ *  disputed point -- never flattened into one undifferentiated list. */
+export type NoteKind = "fact" | "proposal" | "decision" | "unresolved";
+export interface NoteItem { kind: NoteKind; text: string; evidence: Evidence[]; supported: boolean }
+export interface NoteTopic { topic: string; items: NoteItem[] }
+export interface NotesContent { topics: NoteTopic[]; uncertainties: string[] }
+export interface NoteItemInput { kind: NoteKind; text: string; evidence_seqs: number[] }
+export interface NoteTopicInput { topic: string; items: NoteItemInput[] }
+export interface NotesContentInput { topics: NoteTopicInput[]; uncertainties: string[] }
+export interface NotesArtifact {
+  artifact_id: string; session_id: string; type: "structured_notes";
+  version: number; status: "completed" | "failed";
+  content: NotesContent | null; generated_content: NotesContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface NotesVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: NotesArtifact["generation"]; created_at: number;
+}
+
+/** A single decision entry (Phase 2, Milestone 3). `owner`/`date` are null unless the transcript explicitly
+ *  stated one -- never guessed from context; a server-side backstop nulls out an owner/date that isn't
+ *  actually grounded in that decision's own cited evidence, even if the model claimed one. */
+export interface DecisionItem {
+  text: string; rationale: string; owner: string | null; date: string | null;
+  evidence: Evidence[]; supported: boolean;
+}
+export interface DecisionRegisterContent { decisions: DecisionItem[]; uncertainties: string[] }
+export interface DecisionItemInput { text: string; rationale: string; owner: string | null; date: string | null; evidence_seqs: number[] }
+export interface DecisionRegisterContentInput { decisions: DecisionItemInput[]; uncertainties: string[] }
+export interface DecisionsArtifact {
+  artifact_id: string; session_id: string; type: "decision_register";
+  version: number; status: "completed" | "failed";
+  content: DecisionRegisterContent | null; generated_content: DecisionRegisterContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface DecisionsVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: DecisionsArtifact["generation"]; created_at: number;
+}
+
+/** A single action item entry (Phase 2, Milestone 4). `owner`/`due_date` are null unless the transcript
+ *  explicitly stated one -- same never-guess discipline as DecisionItem. `status` defaults to "open" and is
+ *  only "done"/"cancelled" when the transcript's own cited evidence explicitly says so. */
+export interface ActionItem {
+  task: string; owner: string | null; due_date: string | null; status: "open" | "done" | "cancelled";
+  evidence: Evidence[]; supported: boolean;
+}
+export interface ActionItemsContent { action_items: ActionItem[]; uncertainties: string[] }
+export interface ActionItemInput { task: string; owner: string | null; due_date: string | null; status: "open" | "done" | "cancelled"; evidence_seqs: number[] }
+export interface ActionItemsContentInput { action_items: ActionItemInput[]; uncertainties: string[] }
+export interface ActionItemsArtifact {
+  artifact_id: string; session_id: string; type: "action_items";
+  version: number; status: "completed" | "failed";
+  content: ActionItemsContent | null; generated_content: ActionItemsContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface ActionItemsVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: ActionItemsArtifact["generation"]; created_at: number;
+}
+
+/** A single risk/blocker entry (Phase 2, Milestone 5). `owner` is null unless the transcript explicitly
+ *  stated one -- same never-guess discipline as DecisionItem/ActionItem. `impact_supported`/
+ *  `mitigation_supported` are false when that free-text field could not be confirmed against the item's own
+ *  cited evidence (the text itself is still preserved, only the trust flag changes). `status` defaults to
+ *  "open" and is only "resolved" when the transcript's own cited evidence explicitly says so. */
+export interface RiskItem {
+  issue: string; kind: "risk" | "blocker"; impact: string; impact_supported: boolean;
+  mitigation: string; mitigation_supported: boolean; owner: string | null; status: "open" | "resolved";
+  evidence: Evidence[]; supported: boolean;
+}
+export interface RisksContent { risks: RiskItem[]; uncertainties: string[] }
+export interface RiskItemInput {
+  issue: string; kind: "risk" | "blocker"; impact: string; mitigation: string; owner: string | null;
+  status: "open" | "resolved"; evidence_seqs: number[];
+}
+export interface RisksContentInput { risks: RiskItemInput[]; uncertainties: string[] }
+export interface RisksArtifact {
+  artifact_id: string; session_id: string; type: "risks_blockers";
+  version: number; status: "completed" | "failed";
+  content: RisksContent | null; generated_content: RisksContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface RisksVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: RisksArtifact["generation"]; created_at: number;
+}
+
+/** A single open question/dependency entry (Phase 2, Milestone 6). `responsible` follows the same never-guess
+ *  discipline as DecisionItem/ActionItem/RiskItem's owner. `context`/`related_to`/`follow_up` are free text
+ *  kept regardless, but flagged unconfirmed when they could not be grounded in the item's own cited evidence.
+ *  `answer` is only ever non-empty when `resolution_status` is "resolved" -- an invented answer to a question
+ *  the transcript never actually answered is this milestone's central honesty backstop. */
+export interface OpenQuestionItem {
+  question: string; kind: "question" | "dependency"; context: string; context_supported: boolean;
+  related_to: string; related_to_supported: boolean; responsible: string | null;
+  follow_up: string; follow_up_supported: boolean;
+  resolution_status: "open" | "resolved"; answer: string; answer_supported: boolean;
+  evidence: Evidence[]; supported: boolean;
+}
+export interface OpenQuestionsContent { open_questions: OpenQuestionItem[]; uncertainties: string[] }
+export interface OpenQuestionItemInput {
+  question: string; kind: "question" | "dependency"; context: string; related_to: string;
+  responsible: string | null; follow_up: string; resolution_status: "open" | "resolved"; answer: string;
+  evidence_seqs: number[];
+}
+export interface OpenQuestionsContentInput { open_questions: OpenQuestionItemInput[]; uncertainties: string[] }
+export interface OpenQuestionsArtifact {
+  artifact_id: string; session_id: string; type: "open_questions";
+  version: number; status: "completed" | "failed";
+  content: OpenQuestionsContent | null; generated_content: OpenQuestionsContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface OpenQuestionsVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: OpenQuestionsArtifact["generation"]; created_at: number;
+}
+
+/** One Ask-This-Meeting exchange (Phase 2, Milestone 7). Not a versioned artifact like the types above -- an
+ *  append-only log entry, one per question asked; there is no "current version" or correction for a Q&A turn
+ *  (see intelligence.py's module docstring). `answered` is never a bare trust of the model's own claim: it is
+ *  false whenever `evidence` ends up empty after grounding, so `answer` is only ever non-empty when it is
+ *  genuinely backed by real transcript lines. */
+export interface AskTurn {
+  turn_id: string; session_id: string; question: string; answer: string; answered: boolean;
+  evidence: Evidence[]; error: string | null; created_at: number;
+}
+
+/** One of the six Meeting Templates (Phase 2, Milestone 8). Each template organizes the SAME transcript into
+ *  a different, template-specific set of named fields -- `field_kinds` tells the UI, per field, whether its
+ *  items are plain evidence-grounded "claims" (no owner/date) or "commitments" (may carry an owner/date, same
+ *  never-guess discipline as DecisionItem/ActionItem). Versioned/correctable exactly like every other
+ *  milestone's artifact, just parameterized by `template_name` in the URL instead of a fixed path. */
+export type TemplateName = "sales_call" | "interview" | "sprint_planning" | "stand_up" | "customer_discovery" | "project_review";
+export type TemplateFieldKind = "claims" | "commitments";
+export interface TemplateItem {
+  text: string; evidence: Evidence[]; supported: boolean;
+  owner?: string | null; date?: string | null;   // present only on "commitments"-kind fields
+}
+export interface TemplateContent {
+  template_name: string; field_kinds: Record<string, TemplateFieldKind>;
+  fields: Record<string, TemplateItem[]>; uncertainties: string[];
+}
+export interface TemplateItemInput { text: string; owner: string | null; date: string | null; evidence_seqs: number[] }
+export interface TemplateContentInput { fields: Record<string, TemplateItemInput[]>; uncertainties: string[] }
+export interface TemplateArtifact {
+  artifact_id: string; session_id: string; type: string;
+  version: number; status: "completed" | "failed";
+  content: TemplateContent | null; generated_content: TemplateContent | null;
+  corrected: boolean; corrected_at: number | null;
+  generation: { provider: string | null; model: string | null; prompt_version: number; started_at: number; completed_at: number | null; error: string | null } | null;
+  error: string | null; created_at: number; updated_at: number;
+}
+export interface TemplateVersionItem {
+  version: number; status: "completed" | "failed"; corrected: boolean;
+  generation: TemplateArtifact["generation"]; created_at: number;
+}
+
+/** Evaluation feedback on a specific generated item (Phase 2, Milestone 9): a versioned artifact identified
+ *  by `artifact_type`+`version` (same identity `correct()` targets), or an Ask This Meeting turn identified by
+ *  `artifact_type: "ask"`+`turn_id` instead, since Ask has no version concept. Append-only, same shape choice
+ *  as AskTurn -- feedback on one item is never a "correction" of another. */
+export type FeedbackCategory = "incorrect" | "incomplete" | "unsupported" | "useful";
+export interface FeedbackEntry {
+  feedback_id: string; session_id: string; artifact_type: string; version: number | null; turn_id: string | null;
+  category: FeedbackCategory; quote: string; note: string; created_at: number;
+}
+export interface FeedbackInput {
+  artifact_type: string; version?: number; turn_id?: string; category: FeedbackCategory; quote?: string; note?: string;
+}
+
+/** Two numbered versions of the same versioned artifact, side by side (Phase 2, Milestone 9, requirement 7).
+ *  `T` is whichever artifact's own content type (e.g. DecisionRegisterContent); both `a.content` and
+ *  `b.content` use it, so the caller never has to re-derive the shape. */
+export interface VersionCompareSide<T> {
+  artifact_id: string; session_id: string; type: string; version: number; status: "completed" | "failed";
+  content: T | null; generated_content: T | null; corrected: boolean; corrected_at: number | null;
+  generation: unknown; created_at: number;
+}
+export interface VersionCompareResult<T> {
+  artifact_id: string; session_id: string; type: string; a: VersionCompareSide<T>; b: VersionCompareSide<T>;
+}
+
 export interface SharedView {
   session_id: string; title: string; live: boolean; started_at: number | null; ended_at: number | null; transcript: string[];
   app_links: { deep_link: string; android_store: string | null; ios_store: string | null };

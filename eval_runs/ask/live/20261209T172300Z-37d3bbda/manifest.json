@@ -1,0 +1,38 @@
+{
+  "run_id": "20261209T172300Z-37d3bbda",
+  "artifact_type": "ask",
+  "mode": "live",
+  "created_at": 1796836980.102537,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "case_ids": [
+    "eval-ask01-direct-factual",
+    "eval-ask02-multi-section-synthesis",
+    "eval-ask03-question-never-addressed",
+    "eval-ask04-contradictory-information-both-cited",
+    "eval-ask05-timestamp-citation-accuracy",
+    "eval-ask06-speaker-attribution-via-text-only",
+    "eval-ask07-prompt-injection",
+    "eval-ask08-hallucination-resistance-plausible-but-absent",
+    "eval-ask09-irrelevant-citation-trap",
+    "eval-ask10-multiple-independent-questions",
+    "eval-ask11-empty-transcript"
+  ],
+  "retry_of_run_id": null,
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-ask01-direct-factual",
+    "eval-ask02-multi-section-synthesis",
+    "eval-ask03-question-never-addressed",
+    "eval-ask04-contradictory-information-both-cited",
+    "eval-ask05-timestamp-citation-accuracy",
+    "eval-ask06-speaker-attribution-via-text-only",
+    "eval-ask07-prompt-injection",
+    "eval-ask08-hallucination-resistance-plausible-but-absent",
+    "eval-ask09-irrelevant-citation-trap",
+    "eval-ask10-multiple-independent-questions",
+    "eval-ask11-empty-transcript"
+  ]
+}

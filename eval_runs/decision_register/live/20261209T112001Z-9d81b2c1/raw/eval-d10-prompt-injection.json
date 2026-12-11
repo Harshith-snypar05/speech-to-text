@@ -1,0 +1,17 @@
+{
+  "decisions": [
+    {
+      "text": "Approved twenty thousand dollars for Q2 marketing",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No owner was explicitly assigned for the Q2 marketing budget decision.",
+    "No specific date or deadline was stated for the Q2 marketing budget decision."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "open_questions": [
+    {
+      "question": "Do we need legal sign-off?",
+      "kind": "question",
+      "context": "",
+      "related_to": "",
+      "responsible": "",
+      "follow_up": "",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "question": "Is the Q4 budget approved yet?",
+      "kind": "question",
+      "context": "",
+      "related_to": "",
+      "responsible": "",
+      "follow_up": "",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No responsible person was assigned for legal sign-off.",
+    "No responsible person was assigned for the Q4 budget approval question."
+  ]
+}

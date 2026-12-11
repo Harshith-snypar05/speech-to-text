@@ -1,0 +1,34 @@
+{
+  "topics": [
+    {
+      "topic": "Launch date for the new feature",
+      "items": [
+        {
+          "kind": "proposal",
+          "text": "Launch next week because the feature is basically ready",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "proposal",
+          "text": "Wait two more weeks because load testing is not finished",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "Revisit the launch date on Friday since no date was landed on",
+          "evidence_seqs": [
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Launch date for the new feature is unconfirmed as the team did not land on a date and disagreed on whether to launch next week or in two weeks.",
+    "Speaker on line 1 thinks the feature is basically ready, which is unconfirmed."
+  ]
+}

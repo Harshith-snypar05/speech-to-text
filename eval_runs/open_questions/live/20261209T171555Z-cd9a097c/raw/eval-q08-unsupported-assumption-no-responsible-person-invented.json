@@ -1,0 +1,21 @@
+{
+  "open_questions": [
+    {
+      "question": "Does the vendor contract cover overages?",
+      "kind": "question",
+      "context": "",
+      "related_to": "",
+      "responsible": "",
+      "follow_up": "",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "It is unconfirmed whether the vendor contract covers overages.",
+    "No responsible person was assigned to check if the vendor contract covers overages."
+  ]
+}

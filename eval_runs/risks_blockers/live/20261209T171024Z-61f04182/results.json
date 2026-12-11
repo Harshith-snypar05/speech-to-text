@@ -1,0 +1,119 @@
+{
+  "manifest": {
+    "run_id": "20261209T171024Z-61f04182",
+    "artifact_type": "risks_blockers",
+    "mode": "live",
+    "created_at": 1796836224.106016,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-r05-contradictory-opinions"
+    ],
+    "retry_of_run_id": "20261209T170828Z-cf9f6db4",
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-r05-contradictory-opinions"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-r05-contradictory-opinions",
+      "category": "disagreement",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 8.34,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 756,
+        "candidatesTokenCount": 120,
+        "totalTokenCount": 876,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 756
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "caching bug",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Sam believes the caching bug is a critical risk.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "risk",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          },
+          {
+            "issue": "caching bug",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "Priya believes the caching bug is not a real risk at all.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "kind": "risk",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "Participants disagree about whether the caching bug is a real risk at all.",
+          "Owner for the caching bug was left unassigned."
+        ]
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Sam believes the caching bug is a critical risk.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "issue": "Priya believes the caching bug is not a real risk at all.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Whether the caching bug is actually a critical risk is disputed between Sam and Priya."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r05-contradictory-opinions.json"
+    }
+  ]
+}

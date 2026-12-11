@@ -1,0 +1,22 @@
+{
+  "open_questions": [
+    {
+      "question": "Does the API already support pagination?",
+      "kind": "question",
+      "context": "",
+      "related_to": "",
+      "responsible": "",
+      "follow_up": "",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        1,
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Sam and Priya gave contradictory answers regarding whether the API supports pagination.",
+    "No responsible person was assigned to resolve the question about API pagination support."
+  ]
+}

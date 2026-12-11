@@ -67,3 +67,8 @@ def ensure_indexes(db):
     # a provider event / payment reference can be applied only once, even when delivered twice at the same moment
     db.provider_events.create_index("event_id", unique=True)
     db.payments.create_index("provider_ref", unique=True, partialFilterExpression={"provider_ref": {"$type": "string"}})
+    db.artifacts.create_index([("session_id", ASCENDING), ("type", ASCENDING)], unique=True)
+    # Ask This Meeting (Phase 2, Milestone 7): append-only, not unique -- many turns per session.
+    db.qa_turns.create_index([("session_id", ASCENDING), ("created_at", ASCENDING)])
+    # Evaluation Feedback (Phase 2, Milestone 9): append-only, not unique -- many feedback entries per session.
+    db.feedback.create_index([("session_id", ASCENDING), ("created_at", ASCENDING)])

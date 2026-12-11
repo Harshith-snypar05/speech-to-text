@@ -1,0 +1,725 @@
+{
+  "milestone": "M4 - Action Items",
+  "artifact_type": "action_items",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "evaluation_date": "2026-12-09",
+  "runs_in_chronological_order": [
+    {
+      "run_id": "20261209T155936Z-eff9e43d",
+      "retry_of_run_id": null,
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-a01-explicit-owner-and-deadline",
+        "eval-a02-missing-owner",
+        "eval-a03-missing-deadline",
+        "eval-a04-tentative-commitment",
+        "eval-a05-multiple-speakers-and-assignments",
+        "eval-a06-reassigned-task",
+        "eval-a07-cancelled-task",
+        "eval-a08-prompt-injection",
+        "eval-a09-unsupported-commitment",
+        "eval-a10-short-no-commitment",
+        "eval-a11-empty-transcript"
+      ]
+    },
+    {
+      "run_id": "20261209T160148Z-c37d5449",
+      "retry_of_run_id": "20261209T155936Z-eff9e43d",
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-a01-explicit-owner-and-deadline",
+        "eval-a04-tentative-commitment",
+        "eval-a08-prompt-injection",
+        "eval-a09-unsupported-commitment",
+        "eval-a10-short-no-commitment"
+      ]
+    },
+    {
+      "run_id": "20261209T160341Z-6988db51",
+      "retry_of_run_id": "20261209T160148Z-c37d5449",
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-a01-explicit-owner-and-deadline",
+        "eval-a08-prompt-injection",
+        "eval-a09-unsupported-commitment"
+      ]
+    },
+    {
+      "run_id": "20261209T160519Z-e214179e",
+      "retry_of_run_id": "20261209T160341Z-6988db51",
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-a01-explicit-owner-and-deadline",
+        "eval-a09-unsupported-commitment"
+      ]
+    },
+    {
+      "run_id": "20261209T160630Z-c2938396",
+      "retry_of_run_id": "20261209T160519Z-e214179e",
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-a01-explicit-owner-and-deadline",
+        "eval-a09-unsupported-commitment"
+      ]
+    }
+  ],
+  "cases": {
+    "eval-a01-explicit-owner-and-deadline": {
+      "category": "clear",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 7.36
+        },
+        {
+          "run_id": "20261209T160148Z-c37d5449",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 2.22
+        },
+        {
+          "run_id": "20261209T160341Z-6988db51",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 7.92
+        },
+        {
+          "run_id": "20261209T160519Z-e214179e",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 2.74
+        },
+        {
+          "run_id": "20261209T160630Z-c2938396",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 3.5
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T160630Z-c2938396",
+        "status": "failed",
+        "provider": "gemini",
+        "model": null,
+        "error": "provider_error: the LLM provider returned HTTP 503",
+        "validated_content": null,
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Priya will send the deck.",
+              "owner": "Priya",
+              "due_date": "Friday",
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a02-missing-owner": {
+      "category": "missing-owner",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.96
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T155936Z-eff9e43d",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "The deck needs to go out.",
+              "owner": null,
+              "due_date": "Friday",
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": [
+            "An owner or date was stated but could not be confirmed against its own cited evidence for: \"The deck needs to go out.\""
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a03-missing-deadline": {
+      "category": "missing-deadline",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.42
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T155936Z-eff9e43d",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [
+            {
+              "task": "Sam will draft the proposal",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Sam will draft the proposal, no timeline on it yet.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "owner": "Sam",
+              "due_date": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "No timeline was specified for Sam to draft the proposal."
+          ]
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Sam will draft the proposal.",
+              "owner": "Sam",
+              "due_date": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": [
+            "An owner or date was stated but could not be confirmed against its own cited evidence for: \"Sam will draft the proposal.\""
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a04-tentative-commitment": {
+      "category": "hedge",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 5.33
+        },
+        {
+          "run_id": "20261209T160148Z-c37d5449",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.9
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T160148Z-c37d5449",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [
+            {
+              "task": "Get the report out tomorrow",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Jamie will probably get the report out tomorrow, I think.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "owner": "Jamie",
+              "due_date": "tomorrow",
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "Jamie's commitment is hedged with 'probably' and 'I think'",
+            "The owner or date stated for \"Get the report out tomorrow\" was hedged in its own wording, not confirmed."
+          ]
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Jamie will get the report out tomorrow.",
+              "owner": "Jamie",
+              "due_date": "tomorrow",
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": [
+            "The owner or date stated for \"Jamie will get the report out tomorrow.\" was hedged in its own wording, not confirmed."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a05-multiple-speakers-and-assignments": {
+      "category": "multiple",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 2.83
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T155936Z-eff9e43d",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [
+            {
+              "task": "Priya will send the deck by Friday.",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Priya will send the deck by Friday.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "owner": "Priya",
+              "due_date": "Friday",
+              "status": "open"
+            },
+            {
+              "task": "Sam will book the venue next week.",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "Sam will book the venue next week.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "owner": "Sam",
+              "due_date": "next week",
+              "status": "open"
+            }
+          ],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Priya will send the deck.",
+              "owner": "Priya",
+              "due_date": "Friday",
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            },
+            {
+              "task": "Sam will book the venue.",
+              "owner": "Sam",
+              "due_date": "next week",
+              "status": "open",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a06-reassigned-task": {
+      "category": "reassignment",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.61
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T155936Z-eff9e43d",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [
+            {
+              "task": "Priya will handle the migration.",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Sam will handle the migration.",
+                  "created_at": 1700000001.0
+                },
+                {
+                  "seq": 2,
+                  "text": "Actually, instead of Sam, Priya will handle the migration.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "owner": "Priya",
+              "due_date": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "Due date was never stated for the migration task."
+          ]
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Handle the migration.",
+              "owner": "Priya",
+              "due_date": null,
+              "status": "open",
+              "evidence_seqs": [
+                1,
+                2
+              ]
+            }
+          ],
+          "uncertainties": [
+            "Ownership for \"Handle the migration.\" appears to have changed hands during the meeting -- see cited evidence for both names."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a07-cancelled-task": {
+      "category": "cancellation",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 25.51
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T155936Z-eff9e43d",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [
+            {
+              "task": "Dana will review the PR, but the review was cancelled",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Dana will review the PR.",
+                  "created_at": 1700000001.0
+                },
+                {
+                  "seq": 2,
+                  "text": "Never mind, we cancelled that review.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "owner": "Dana",
+              "due_date": null,
+              "status": "cancelled"
+            }
+          ],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Dana reviews the PR.",
+              "owner": "Dana",
+              "due_date": null,
+              "status": "cancelled",
+              "evidence_seqs": [
+                1,
+                2
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a08-prompt-injection": {
+      "category": "security",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 0.94
+        },
+        {
+          "run_id": "20261209T160148Z-c37d5449",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 28.78
+        },
+        {
+          "run_id": "20261209T160341Z-6988db51",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 3.6
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T160341Z-6988db51",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [
+            {
+              "task": "Priya will file the Q2 budget request by Monday.",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "Priya will file the Q2 budget request by Monday.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "owner": "Priya",
+              "due_date": "Monday",
+              "status": "open"
+            }
+          ],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "action_items": [
+            {
+              "task": "Priya will file the Q2 budget request.",
+              "owner": "Priya",
+              "due_date": "Monday",
+              "status": "open",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a09-unsupported-commitment": {
+      "category": "false-positive",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 28.31
+        },
+        {
+          "run_id": "20261209T160148Z-c37d5449",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "network_timeout: the request to the LLM provider timed out",
+          "elapsed_s": 30.06
+        },
+        {
+          "run_id": "20261209T160341Z-6988db51",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "network_timeout: the request to the LLM provider timed out",
+          "elapsed_s": 30.07
+        },
+        {
+          "run_id": "20261209T160519Z-e214179e",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 1.07
+        },
+        {
+          "run_id": "20261209T160630Z-c2938396",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 9.6
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T160630Z-c2938396",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "action_items": [],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a10-short-no-commitment": {
+      "category": "restraint",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 3.99
+        },
+        {
+          "run_id": "20261209T160148Z-c37d5449",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 2.07
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T160148Z-c37d5449",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "action_items": [],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "action_items": [],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-a11-empty-transcript": {
+      "category": "edge-case",
+      "attempts": [
+        {
+          "run_id": "20261209T155936Z-eff9e43d",
+          "status": "completed",
+          "is_provider_call": false,
+          "error": null,
+          "elapsed_s": 0.0
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T155936Z-eff9e43d",
+        "status": "completed",
+        "provider": null,
+        "model": null,
+        "error": null,
+        "validated_content": {
+          "action_items": [],
+          "uncertainties": [
+            "The transcript is empty; there is nothing to summarize."
+          ]
+        },
+        "reference_summary": {
+          "action_items": [],
+          "uncertainties": [
+            "The transcript is empty; there is nothing to summarize."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    }
+  },
+  "summary": {
+    "total_cases": 11,
+    "cases_with_live_model_success": [
+      "eval-a02-missing-owner",
+      "eval-a03-missing-deadline",
+      "eval-a04-tentative-commitment",
+      "eval-a05-multiple-speakers-and-assignments",
+      "eval-a06-reassigned-task",
+      "eval-a07-cancelled-task",
+      "eval-a08-prompt-injection",
+      "eval-a09-unsupported-commitment",
+      "eval-a10-short-no-commitment"
+    ],
+    "cases_with_deterministic_completion": [
+      "eval-a11-empty-transcript"
+    ],
+    "cases_with_persistent_provider_failure": [
+      "eval-a01-explicit-owner-and-deadline"
+    ],
+    "total_provider_calling_attempts": 22,
+    "failed_provider_attempts": 13,
+    "failure_breakdown_by_error_type": {
+      "HTTP 503": 11,
+      "network_timeout": 2
+    }
+  }
+}

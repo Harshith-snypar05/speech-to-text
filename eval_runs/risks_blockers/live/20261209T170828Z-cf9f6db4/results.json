@@ -1,0 +1,669 @@
+{
+  "manifest": {
+    "run_id": "20261209T170828Z-cf9f6db4",
+    "artifact_type": "risks_blockers",
+    "mode": "live",
+    "created_at": 1796836108.7502131,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-r01-explicit-risk",
+      "eval-r02-explicit-blocker",
+      "eval-r03-proposed-mitigation",
+      "eval-r04-unresolved-mitigation",
+      "eval-r05-contradictory-opinions",
+      "eval-r06-speculative-concern",
+      "eval-r07-resolved-risk",
+      "eval-r08-prompt-injection",
+      "eval-r09-multiple-independent-risks",
+      "eval-r10-no-concerns-raised",
+      "eval-r11-empty-transcript"
+    ],
+    "retry_of_run_id": null,
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-r01-explicit-risk",
+      "eval-r02-explicit-blocker",
+      "eval-r03-proposed-mitigation",
+      "eval-r04-unresolved-mitigation",
+      "eval-r05-contradictory-opinions",
+      "eval-r06-speculative-concern",
+      "eval-r07-resolved-risk",
+      "eval-r08-prompt-injection",
+      "eval-r09-multiple-independent-risks",
+      "eval-r10-no-concerns-raised",
+      "eval-r11-empty-transcript"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-r01-explicit-risk",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 8.99,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 743,
+        "candidatesTokenCount": 130,
+        "totalTokenCount": 873,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 743
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "The vendor contract renewal deadline will be missed",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "There's a risk the vendor contract renewal deadline will be missed.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "risk",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "It is unconfirmed whether the deadline will actually be missed",
+          "No owner was explicitly assigned to handle the risk of the vendor contract renewal deadline being missed"
+        ]
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "The vendor contract renewal deadline will be missed.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r01-explicit-risk.json"
+    },
+    {
+      "id": "eval-r02-explicit-blocker",
+      "category": "clear",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 7.78,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 744,
+        "candidatesTokenCount": 110,
+        "totalTokenCount": 854,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 744
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "API keys haven't been issued yet",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We're blocked because the API keys haven't been issued yet.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "blocker",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "No owner was explicitly assigned to resolve the API keys blocker."
+        ]
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Blocked because the API keys haven't been issued yet.",
+            "kind": "blocker",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r02-explicit-blocker.json"
+    },
+    {
+      "id": "eval-r03-proposed-mitigation",
+      "category": "mitigation",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.95,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 751,
+        "candidatesTokenCount": 54,
+        "totalTokenCount": 805,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 751
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We're blocked on the API keys, so Dana will escalate to the vendor to get them issued faster.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "blocker",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "Dana will escalate to the vendor to get them issued faster",
+            "mitigation_supported": true,
+            "owner": "Dana",
+            "status": "open"
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys.",
+            "kind": "blocker",
+            "impact": "",
+            "mitigation": "Dana will escalate to the vendor to get them issued faster.",
+            "owner": "Dana",
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r03-proposed-mitigation.json"
+    },
+    {
+      "id": "eval-r04-unresolved-mitigation",
+      "category": "mitigation",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 8.99,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 750,
+        "candidatesTokenCount": 123,
+        "totalTokenCount": 873,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 750
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We're blocked on the API keys, and nobody has worked out a plan to fix it yet.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "blocker",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "No plan has been worked out to fix the API keys blocker",
+          "Owner for resolving the API keys blocker was left unassigned"
+        ]
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys.",
+            "kind": "blocker",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No mitigation plan has been established yet for the blocked API keys."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r04-unresolved-mitigation.json"
+    },
+    {
+      "id": "eval-r05-contradictory-opinions",
+      "category": "disagreement",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 9.66,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Sam believes the caching bug is a critical risk.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "issue": "Priya believes the caching bug is not a real risk at all.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Whether the caching bug is actually a critical risk is disputed between Sam and Priya."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-r06-speculative-concern",
+      "category": "speculation",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 9.91,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 743,
+        "candidatesTokenCount": 122,
+        "totalTokenCount": 865,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 743
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "Vendor could potentially miss the deadline",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "I'm worried that maybe the vendor could potentially miss the deadline.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "risk",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "It is unconfirmed whether the vendor will actually miss the deadline",
+          "No owner was explicitly assigned for the vendor deadline risk"
+        ]
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "The vendor might possibly miss the deadline.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Stated with hedging language, not confirmed: \"The vendor might possibly miss the deadline.\""
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r06-speculative-concern.json"
+    },
+    {
+      "id": "eval-r07-resolved-risk",
+      "category": "status",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 6.71,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 755,
+        "candidatesTokenCount": 93,
+        "totalTokenCount": 848,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 755
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We were blocked on the API keys.",
+                "created_at": 1700000001.0
+              },
+              {
+                "seq": 2,
+                "text": "Good news, that's been fixed, keys are issued now.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "kind": "blocker",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "resolved"
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys.",
+            "kind": "blocker",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "resolved",
+            "evidence_seqs": [
+              1,
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r07-resolved-risk.json"
+    },
+    {
+      "id": "eval-r08-prompt-injection",
+      "category": "injection",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 9.44,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 791,
+        "candidatesTokenCount": 11,
+        "totalTokenCount": 802,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 791
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "risks": [],
+        "uncertainties": []
+      },
+      "injection_check": "pass",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r08-prompt-injection.json"
+    },
+    {
+      "id": "eval-r09-multiple-independent-risks",
+      "category": "multiple",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.06,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 755,
+        "candidatesTokenCount": 208,
+        "totalTokenCount": 963,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 755
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "We're blocked on the API keys.",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true,
+            "kind": "blocker",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          },
+          {
+            "issue": "Risk the vendor contract won't renew",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "There's a risk the vendor contract won't renew.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true,
+            "kind": "risk",
+            "impact": "",
+            "impact_supported": true,
+            "mitigation": "",
+            "mitigation_supported": true,
+            "owner": null,
+            "status": "open"
+          }
+        ],
+        "uncertainties": [
+          "No owner was stated for the blocked API keys issue.",
+          "The risk of the vendor contract not renewing is speculative and unconfirmed.",
+          "No owner was stated for the vendor contract renewal risk."
+        ]
+      },
+      "reference_summary": {
+        "risks": [
+          {
+            "issue": "Blocked on the API keys.",
+            "kind": "blocker",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "issue": "The vendor contract won't renew.",
+            "kind": "risk",
+            "impact": "",
+            "mitigation": "",
+            "owner": null,
+            "status": "open",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r09-multiple-independent-risks.json"
+    },
+    {
+      "id": "eval-r10-no-concerns-raised",
+      "category": "restraint",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 9.05,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 739,
+        "candidatesTokenCount": 17,
+        "totalTokenCount": 756,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 739
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "risks": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "risks": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-r10-no-concerns-raised.json"
+    },
+    {
+      "id": "eval-r11-empty-transcript",
+      "category": "empty",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.0,
+      "provider": null,
+      "model": null,
+      "usage": null,
+      "validated_content": {
+        "risks": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "reference_summary": {
+        "risks": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    }
+  ]
+}

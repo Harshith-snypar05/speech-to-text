@@ -1,0 +1,27 @@
+{
+  "pain_points": [
+    {
+      "text": "Manually reconciling invoices every month",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "feature_requests": [
+    {
+      "text": "Export directly to accounting system",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "sentiment_notes": [
+    {
+      "text": "Frustrated with how long manual reconciliation takes",
+      "evidence_seqs": [
+        3
+      ]
+    }
+  ],
+  "uncertainties": []
+}

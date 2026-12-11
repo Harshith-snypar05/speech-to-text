@@ -1,0 +1,88 @@
+{
+  "topics": [
+    {
+      "topic": "Hiring",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "Extended an offer to the senior backend candidate and waiting to hear back",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "Decided to pause the other open backend req until the senior backend offer resolves",
+          "evidence_seqs": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Q3 Offsite",
+      "items": [
+        {
+          "kind": "decision",
+          "text": "Chose the mountain venue over the beach one for the Q3 offsite",
+          "evidence_seqs": [
+            3
+          ]
+        },
+        {
+          "kind": "fact",
+          "text": "Budget for the offsite is capped at fifteen thousand dollars",
+          "evidence_seqs": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "API Rate Limits",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "Seeing abuse from a handful of free-tier accounts",
+          "evidence_seqs": [
+            5
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "Decided to drop the free-tier rate limit from a thousand requests a day to two hundred",
+          "evidence_seqs": [
+            6
+          ]
+        },
+        {
+          "kind": "unresolved",
+          "text": "Need to figure out whether dropping the rate limit breaks any legitimate free-tier use cases",
+          "evidence_seqs": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Customer Escalations",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The Acme account escalated about the missing export feature",
+          "evidence_seqs": [
+            8
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "Agreed to prioritize CSV export for next sprint because of the Acme escalation",
+          "evidence_seqs": [
+            9
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": []
+}

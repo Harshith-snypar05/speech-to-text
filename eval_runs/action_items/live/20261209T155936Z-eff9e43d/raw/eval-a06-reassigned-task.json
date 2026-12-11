@@ -1,0 +1,17 @@
+{
+  "action_items": [
+    {
+      "task": "Priya will handle the migration.",
+      "owner": "Priya",
+      "due_date": "",
+      "status": "open",
+      "evidence_seqs": [
+        1,
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Due date was never stated for the migration task."
+  ]
+}

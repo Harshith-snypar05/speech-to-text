@@ -1,0 +1,23 @@
+{
+  "decisions": [
+    {
+      "text": "We decided to launch on the 15th.",
+      "rationale": "",
+      "owner": "",
+      "date": "the 15th",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "text": "We're now launching on the 22nd instead.",
+      "rationale": "",
+      "owner": "",
+      "date": "the 22nd",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": []
+}

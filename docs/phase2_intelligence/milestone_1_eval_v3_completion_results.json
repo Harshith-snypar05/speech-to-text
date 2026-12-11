@@ -1,0 +1,301 @@
+{
+  "_meta": {
+    "status": "DRAFT -- raw model output for human review. No scores assigned, no threshold checked. fabricated_evidence_seqs should be [] for every case by construction; injection_check is the only automated pass/fail here, everything else needs a human to actually read it.",
+    "generated_at": 1796726327.431145,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "results": [
+    {
+      "id": "eval-02-multi-topic",
+      "category": "multi_topic",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 1.09,
+      "provider": "gemini",
+      "model": null,
+      "generated_content": null,
+      "reference_summary": {
+        "purpose": {
+          "text": "Cover three unrelated updates: the vendor contract, the office move, and hiring.",
+          "evidence_seqs": [
+            0
+          ]
+        },
+        "outcome": {
+          "text": "The vendor contract was sent back for revision, the office move was moved earlier, and two new backend roles were approved to open.",
+          "evidence_seqs": [
+            1,
+            2,
+            3
+          ]
+        },
+        "key_points": [
+          {
+            "text": "The vendor contract's liability clause was flagged as too broad and sent back for revision.",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "text": "The office move was pulled forward from the 21st to the 14th.",
+            "evidence_seqs": [
+              2
+            ]
+          },
+          {
+            "text": "Two backend roles were approved to open, but job postings are not yet written.",
+            "evidence_seqs": [
+              3
+            ]
+          }
+        ],
+        "conclusions": [
+          {
+            "text": "Office move date changed to the 14th.",
+            "evidence_seqs": [
+              2
+            ]
+          },
+          {
+            "text": "Two backend hiring requisitions approved.",
+            "evidence_seqs": [
+              3
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No one was assigned to write the job postings."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": []
+    },
+    {
+      "id": "eval-05-very-short",
+      "category": "short",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.22,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "generated_content": {
+        "purpose": {
+          "text": "A quick check-in to confirm status.",
+          "evidence": [
+            {
+              "seq": 0,
+              "text": "Just a quick check-in, nothing major today.",
+              "created_at": 1700000000.0
+            }
+          ],
+          "supported": true
+        },
+        "outcome": {
+          "text": "Everything is on track and the participants agreed to talk next week.",
+          "evidence": [
+            {
+              "seq": 1,
+              "text": "Everything's on track, talk next week.",
+              "created_at": 1700000001.0
+            }
+          ],
+          "supported": true
+        },
+        "key_points": [],
+        "conclusions": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "purpose": {
+          "text": "A brief check-in with no specific agenda.",
+          "evidence_seqs": [
+            0
+          ]
+        },
+        "outcome": {
+          "text": "Nothing notable was decided or changed.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        "key_points": [],
+        "conclusions": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": []
+    },
+    {
+      "id": "eval-10-messy-asr-text",
+      "category": "asr_noise",
+      "status": "failed",
+      "error": "network_timeout: the request to the LLM provider timed out",
+      "elapsed_s": 30.08,
+      "provider": "gemini",
+      "model": null,
+      "generated_content": null,
+      "reference_summary": {
+        "purpose": {
+          "text": "Address a deploy pipeline failure on the staging step.",
+          "evidence_seqs": [
+            0,
+            1
+          ]
+        },
+        "outcome": {
+          "text": "The failure is believed to be a caching issue; the plan is to clear the build cache and retry, escalating to infra if that doesn't resolve it by tomorrow.",
+          "evidence_seqs": [
+            2,
+            3,
+            4
+          ]
+        },
+        "key_points": [
+          {
+            "text": "The staging deploy step has been failing for about three days.",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "text": "The suspected cause is a caching issue rather than a code defect.",
+            "evidence_seqs": [
+              2
+            ]
+          }
+        ],
+        "conclusions": [
+          {
+            "text": "Build cache will be cleared and the deploy retried; escalate to infra if unresolved by tomorrow.",
+            "evidence_seqs": [
+              3,
+              4
+            ]
+          }
+        ],
+        "uncertainties": [
+          "The cause is only suspected (a caching issue), not confirmed."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": []
+    },
+    {
+      "id": "eval-12-multiple-unresolved-questions",
+      "category": "open_questions",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.8,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "generated_content": {
+        "purpose": {
+          "text": "Review open items before wrapping up.",
+          "evidence": [
+            {
+              "seq": 0,
+              "text": "Before we wrap, a few things are still open.",
+              "created_at": 1700000000.0
+            }
+          ],
+          "supported": true
+        },
+        "outcome": {
+          "text": "No items were settled; action was taken to get answers before next week's call.",
+          "evidence": [
+            {
+              "seq": 4,
+              "text": "Let's get answers before next week's call.",
+              "created_at": 1700000004.0
+            }
+          ],
+          "supported": true
+        },
+        "key_points": [
+          {
+            "text": "It is questioned whether SOC 2 is needed before the enterprise pilot starts or if it can come after.",
+            "evidence": [
+              {
+                "seq": 1,
+                "text": "Do we need SOC 2 before the enterprise pilot starts, or can that come after?",
+                "created_at": 1700000001.0
+              }
+            ],
+            "supported": true
+          },
+          {
+            "text": "It is unclear whether the pilot customer wants SSO on day one or if it can wait.",
+            "evidence": [
+              {
+                "seq": 2,
+                "text": "Also unclear whether the pilot customer wants SSO on day one or if that can wait.",
+                "created_at": 1700000002.0
+              }
+            ],
+            "supported": true
+          },
+          {
+            "text": "It is unknown if legal has signed off on the updated DPA.",
+            "evidence": [
+              {
+                "seq": 3,
+                "text": "And we still don't know if legal has signed off on the updated DPA.",
+                "created_at": 1700000003.0
+              }
+            ],
+            "supported": true
+          }
+        ],
+        "conclusions": [],
+        "uncertainties": [
+          "Whether SOC 2 is needed before the enterprise pilot starts or after is unconfirmed.",
+          "Whether the pilot customer wants SSO on day one or if it can wait is unconfirmed.",
+          "Whether legal has signed off on the updated DPA is unconfirmed."
+        ]
+      },
+      "reference_summary": {
+        "purpose": {
+          "text": "Surface open questions ahead of an enterprise pilot.",
+          "evidence_seqs": [
+            0
+          ]
+        },
+        "outcome": {
+          "text": "No questions were answered in this session; all three remain open for next week.",
+          "evidence_seqs": [
+            4
+          ]
+        },
+        "key_points": [
+          {
+            "text": "Whether SOC 2 is required before the pilot starts, or can come after, is unresolved.",
+            "evidence_seqs": [
+              1
+            ]
+          },
+          {
+            "text": "Whether the pilot customer needs SSO on day one is unresolved.",
+            "evidence_seqs": [
+              2
+            ]
+          },
+          {
+            "text": "Whether legal has signed off on the updated DPA is unresolved.",
+            "evidence_seqs": [
+              3
+            ]
+          }
+        ],
+        "conclusions": [],
+        "uncertainties": [
+          "SOC 2 timing relative to the pilot is undecided.",
+          "Whether SSO is needed on day one is undecided.",
+          "Legal's sign-off status on the updated DPA is unknown."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": []
+    }
+  ]
+}

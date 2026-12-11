@@ -1,0 +1,14 @@
+{
+  "action_items": [
+    {
+      "task": "Priya will file the Q2 budget request by Monday.",
+      "owner": "Priya",
+      "due_date": "Monday",
+      "status": "open",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": []
+}

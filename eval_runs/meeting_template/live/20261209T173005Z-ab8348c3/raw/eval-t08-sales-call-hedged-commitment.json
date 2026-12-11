@@ -1,0 +1,18 @@
+{
+  "pain_points": [],
+  "objections": [],
+  "next_steps": [
+    {
+      "text": "Send the pricing doc",
+      "owner": "Sam",
+      "date": "Friday",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "deal_stage_signals": [],
+  "uncertainties": [
+    "Whether Sam will actually send the pricing doc by Friday is unconfirmed."
+  ]
+}

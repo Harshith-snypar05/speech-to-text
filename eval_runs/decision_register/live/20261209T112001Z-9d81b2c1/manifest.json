@@ -1,0 +1,20 @@
+{
+  "run_id": "20261209T112001Z-9d81b2c1",
+  "artifact_type": "decision_register",
+  "mode": "live",
+  "created_at": 1796815201.3631208,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 2,
+  "case_ids": [
+    "eval-d09-noisy-asr",
+    "eval-d10-prompt-injection"
+  ],
+  "retry_of_run_id": "20261209T111242Z-66f71131",
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-d09-noisy-asr",
+    "eval-d10-prompt-injection"
+  ]
+}

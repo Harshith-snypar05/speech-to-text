@@ -1,0 +1,34 @@
+{
+  "topics": [
+    {
+      "topic": "Deploy pipeline failure and caching issue",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The deploy pipeline has been failing for three days.",
+          "evidence_seqs": [
+            0
+          ]
+        },
+        {
+          "kind": "proposal",
+          "text": "Clear the build cache and retry the deploy.",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "proposal",
+          "text": "Escalate to infra by tomorrow if clearing the build cache does not work.",
+          "evidence_seqs": [
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "It is unconfirmed whether the issue is a caching issue.",
+    "No decision has been made yet to escalate to infra; it is only a conditional plan if retrying fails by tomorrow."
+  ]
+}

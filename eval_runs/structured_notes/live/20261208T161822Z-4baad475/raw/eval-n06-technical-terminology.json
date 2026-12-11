@@ -1,0 +1,40 @@
+{
+  "topics": [
+    {
+      "topic": "Outage Postmortem",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The root cause of last night's outage was the circuit breaker on the payments service not tripping fast enough under load.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "fact",
+          "text": "P99 latency hit eight seconds before the breaker finally opened.",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "Lower the breaker's error-rate threshold from fifty percent to twenty percent.",
+          "evidence_seqs": [
+            3
+          ]
+        },
+        {
+          "kind": "unresolved",
+          "text": "Someone still needs to check whether the idempotency key cache has a similar blind spot.",
+          "evidence_seqs": [
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "It is unassigned who will check whether the idempotency key cache has a similar blind spot."
+  ]
+}

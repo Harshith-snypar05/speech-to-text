@@ -1,0 +1,34 @@
+{
+  "topics": [
+    {
+      "topic": "Conference booth budget",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The booth budget is fifteen thousand dollars.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "fact",
+          "text": "Finance may have said it is twelve thousand instead of fifteen.",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "We will confirm with finance before committing to anything.",
+          "evidence_seqs": [
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "The actual booth budget amount is conflicting between fifteen thousand and twelve thousand dollars.",
+    "The booth budget amount is unconfirmed pending confirmation from finance."
+  ]
+}

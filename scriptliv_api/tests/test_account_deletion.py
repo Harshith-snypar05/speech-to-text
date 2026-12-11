@@ -53,15 +53,22 @@ def _tombstone(db, who, token="tok"):
     return token
 
 
-CASCADE_COLLECTIONS = ["transcript_events", "sessions", "usage_minutes", "usage_sessions", "usage_ledger", "addons",
-                       "subscriptions", "settings", "billing_details", "email_tokens", "usage_locks"]
-RETAINED = ["payments", "email_deliveries", "feedback", "throttle"]
+CASCADE_COLLECTIONS = ["transcript_events", "sessions", "artifacts", "qa_turns", "usage_minutes", "usage_sessions",
+                       "usage_ledger", "addons", "subscriptions", "settings", "billing_details", "email_tokens",
+                       "usage_locks"]
+# "feedback" is deliberately NOT in CASCADE_COLLECTIONS or RETAINED as a single bucket: the same collection name
+# holds two unrelated shapes -- the Phase 2 M9 owner_id-keyed artifact/turn feedback (cascaded) and the
+# pre-existing user_id-keyed product-feedback mailbox from routers.account.send_feedback (retained). Both are
+# seeded and checked explicitly below instead.
+RETAINED = ["payments", "email_deliveries", "throttle"]
 
 
 def _seed(db, who):
     uid = who["id"]
     db.sessions.insert_one({"session_id": "s-" + uid, "owner_id": uid, "share_token": "share-" + uid})
     db.transcript_events.insert_one({"session_id": "s-" + uid, "seq": 1, "text": "hello"})
+    db.artifacts.insert_one({"session_id": "s-" + uid, "owner_id": uid, "type": "executive_summary", "versions": []})
+    db.qa_turns.insert_one({"session_id": "s-" + uid, "owner_id": uid, "question": "q", "answer": "", "answered": False})
     db.usage_sessions.insert_one({"session_id": "u-" + uid, "user_id": uid, "metered_seconds": 5.0, "ended_at": None})
     db.usage_minutes.insert_one({"session_id": "u-" + uid, "minute": 0, "seconds": 5.0})
     db.usage_ledger.insert_one({"user_id": uid, "period_start": 0, "seconds": 5.0})
@@ -73,7 +80,10 @@ def _seed(db, who):
     db.usage_locks.insert_one({"_id": uid, "until": 0})
     db.payments.insert_one({"user_id": uid, "amount_cents": 100, "provider_ref": "p-" + uid})
     db.email_deliveries.insert_one({"user_id": uid, "kind": "verify"})
-    db.feedback.insert_one({"user_id": uid, "message": "hi"})
+    # Two unrelated "feedback" shapes in the same collection -- see the CASCADE_COLLECTIONS comment above.
+    db.feedback.insert_one({"session_id": "s-" + uid, "owner_id": uid, "artifact_type": "executive_summary",
+                            "version": 1, "category": "useful"})   # Phase 2 M9 -- must be cascaded
+    db.feedback.insert_one({"user_id": uid, "message": "hi"})       # product-feedback mailbox -- must be retained
     db.throttle.insert_one({"key": "acctdel:" + uid, "ts": 1})
 
 
@@ -82,10 +92,13 @@ def _remaining(db, who):
     out = {}
     out["transcript_events"] = db.transcript_events.count_documents({"session_id": "s-" + uid})
     out["sessions"] = db.sessions.count_documents({"owner_id": uid})
+    out["artifacts"] = db.artifacts.count_documents({"owner_id": uid})
+    out["qa_turns"] = db.qa_turns.count_documents({"owner_id": uid})
     out["usage_minutes"] = db.usage_minutes.count_documents({"session_id": "u-" + uid})
     for c in ("usage_sessions", "usage_ledger", "addons", "subscriptions", "settings", "billing_details", "email_tokens"):
         out[c] = db[c].count_documents({"user_id": uid})
     out["usage_locks"] = db.usage_locks.count_documents({"_id": uid})
+    out["feedback_owner_keyed"] = db.feedback.count_documents({"owner_id": uid})
     return out
 
 

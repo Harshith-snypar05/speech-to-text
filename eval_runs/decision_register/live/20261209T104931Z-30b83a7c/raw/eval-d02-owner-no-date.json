@@ -1,0 +1,16 @@
+{
+  "decisions": [
+    {
+      "text": "Priya will own enforcing the new code review checklist.",
+      "rationale": "",
+      "owner": "Priya",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No date was explicitly stated for the decision regarding enforcing the new code review checklist."
+  ]
+}

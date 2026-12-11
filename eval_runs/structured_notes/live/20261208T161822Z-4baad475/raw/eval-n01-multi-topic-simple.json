@@ -1,0 +1,38 @@
+{
+  "topics": [
+    {
+      "topic": "Pricing page and support queue",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The pricing page redesign is done.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "The pricing page will ship on Thursday.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "fact",
+          "text": "The support queue is at ninety open tickets, up from forty last week.",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "A contractor will be brought in for two weeks to help clear the support queue.",
+          "evidence_seqs": [
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,1274 @@
+{
+  "milestone": "M8 - Meeting Templates",
+  "artifact_type": "meeting_template",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "evaluation_date": "2026-12-09",
+  "runs_in_chronological_order": [
+    {
+      "run_id": "20261209T173005Z-ab8348c3",
+      "retry_of_run_id": null,
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-t01-sales-call-basic",
+        "eval-t02-sales-call-missing-owner",
+        "eval-t03-interview-basic",
+        "eval-t04-sprint-planning-basic",
+        "eval-t05-stand-up-basic",
+        "eval-t06-customer-discovery-basic",
+        "eval-t07-project-review-basic",
+        "eval-t08-sales-call-hedged-commitment",
+        "eval-t09-sales-call-injection",
+        "eval-t10-stand-up-empty-transcript",
+        "eval-t11-sprint-planning-irrelevant-citation",
+        "eval-t12-customer-discovery-no-content",
+        "eval-t13-project-review-multiple-entries"
+      ]
+    },
+    {
+      "run_id": "20261209T173111Z-3fb11845",
+      "retry_of_run_id": "20261209T173005Z-ab8348c3",
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-t01-sales-call-basic",
+        "eval-t02-sales-call-missing-owner",
+        "eval-t03-interview-basic",
+        "eval-t05-stand-up-basic"
+      ]
+    }
+  ],
+  "cases": {
+    "eval-t01-sales-call-basic": {
+      "category": "clear",
+      "template_name": "sales_call",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 1.3
+        },
+        {
+          "run_id": "20261209T173111Z-3fb11845",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 4.12
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173111Z-3fb11845",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "sales_call",
+          "field_kinds": {
+            "pain_points": "claims",
+            "objections": "claims",
+            "next_steps": "commitments",
+            "deal_stage_signals": "claims"
+          },
+          "fields": {
+            "pain_points": [
+              {
+                "text": "Migration taking too long",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "We're also worried about the migration taking too long.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "objections": [
+              {
+                "text": "Pricing is too high to justify right now",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "Pricing is too high for our team to justify right now.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "next_steps": [
+              {
+                "text": "Send the updated pricing doc",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "Sam will send the updated pricing doc by Friday.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "owner": "Sam",
+                "date": "Friday"
+              }
+            ],
+            "deal_stage_signals": []
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "pain_points": [
+            {
+              "text": "Pricing is too high for the team to justify right now.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "objections": [
+            {
+              "text": "Worried the migration will take too long.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "next_steps": [
+            {
+              "text": "Sam will send the updated pricing doc.",
+              "owner": "Sam",
+              "date": "Friday",
+              "evidence_seqs": [
+                3
+              ]
+            }
+          ],
+          "deal_stage_signals": [],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t02-sales-call-missing-owner": {
+      "category": "missing_information",
+      "template_name": "sales_call",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 1.37
+        },
+        {
+          "run_id": "20261209T173111Z-3fb11845",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.17
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173111Z-3fb11845",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "sales_call",
+          "field_kinds": {
+            "pain_points": "claims",
+            "objections": "claims",
+            "next_steps": "commitments",
+            "deal_stage_signals": "claims"
+          },
+          "fields": {
+            "pain_points": [],
+            "objections": [],
+            "next_steps": [
+              {
+                "text": "Send over the updated pricing doc",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We still need to send over the updated pricing doc, but no one has been assigned to do it yet.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "owner": null,
+                "date": null
+              }
+            ],
+            "deal_stage_signals": []
+          },
+          "uncertainties": [
+            "Owner to send the updated pricing doc was left unassigned."
+          ]
+        },
+        "reference_summary": {
+          "pain_points": [],
+          "objections": [],
+          "next_steps": [
+            {
+              "text": "We need to send over the updated pricing doc, but no one has been assigned to it yet.",
+              "owner": "",
+              "date": "",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "deal_stage_signals": [],
+          "uncertainties": [
+            "Explicitly stated as unassigned/unset: \"We need to send over the updated pricing doc, but no one has been assigned to it yet.\""
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t03-interview-basic": {
+      "category": "clear",
+      "template_name": "interview",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 1.33
+        },
+        {
+          "run_id": "20261209T173111Z-3fb11845",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.33
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173111Z-3fb11845",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "interview",
+          "field_kinds": {
+            "questions_asked": "claims",
+            "candidate_responses": "claims",
+            "follow_ups": "commitments"
+          },
+          "fields": {
+            "questions_asked": [
+              {
+                "text": "Can you walk me through how you'd design a rate limiter?",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "Can you walk me through how you'd design a rate limiter?",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "candidate_responses": [
+              {
+                "text": "Described a token-bucket approach with Redis.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "The candidate described a token-bucket approach with Redis.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "follow_ups": [
+              {
+                "text": "Send the take-home assignment tomorrow.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "Dana will send the take-home assignment tomorrow.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "owner": "Dana",
+                "date": null
+              }
+            ]
+          },
+          "uncertainties": [
+            "The specific date for sending the take-home assignment was not stated, only 'tomorrow'."
+          ]
+        },
+        "reference_summary": {
+          "questions_asked": [
+            {
+              "text": "Asked the candidate to walk through designing a rate limiter.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "candidate_responses": [
+            {
+              "text": "Described a token-bucket approach using Redis.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "follow_ups": [
+            {
+              "text": "Dana will send the take-home assignment.",
+              "owner": "Dana",
+              "date": "tomorrow",
+              "evidence_seqs": [
+                3
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t04-sprint-planning-basic": {
+      "category": "clear",
+      "template_name": "sprint_planning",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 6.77
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "sprint_planning",
+          "field_kinds": {
+            "scope_decisions": "claims",
+            "estimates": "claims",
+            "carry_overs": "claims"
+          },
+          "fields": {
+            "scope_decisions": [
+              {
+                "text": "The search feature is in scope for this sprint.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We decided the search feature is in scope for this sprint.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "estimates": [
+              {
+                "text": "The search feature is estimated at 5 points.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "The search feature is estimated at 5 points.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "carry_overs": [
+              {
+                "text": "The reporting bug is being carried over from last sprint.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "The reporting bug is being carried over from last sprint.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true
+              }
+            ]
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "scope_decisions": [
+            {
+              "text": "The search feature is in scope for this sprint.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "estimates": [
+            {
+              "text": "The search feature is estimated at 5 points.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "carry_overs": [
+            {
+              "text": "The reporting bug is carried over from last sprint.",
+              "evidence_seqs": [
+                3
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t05-stand-up-basic": {
+      "category": "clear",
+      "template_name": "stand_up",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 0.63
+        },
+        {
+          "run_id": "20261209T173111Z-3fb11845",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.44
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173111Z-3fb11845",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "stand_up",
+          "field_kinds": {
+            "yesterday": "claims",
+            "today": "claims",
+            "blockers": "claims"
+          },
+          "fields": {
+            "yesterday": [
+              {
+                "text": "Finished the login page redesign",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "Yesterday I finished the login page redesign.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "today": [
+              {
+                "text": "Starting on the checkout flow",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Today I'm starting on the checkout flow.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "blockers": [
+              {
+                "text": "Staging environment is down",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "I'm blocked because the staging environment is down.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true
+              }
+            ]
+          },
+          "uncertainties": [
+            "Owner of the tasks and staging environment fix was never stated"
+          ]
+        },
+        "reference_summary": {
+          "yesterday": [
+            {
+              "text": "Finished the login page redesign.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "today": [
+            {
+              "text": "Starting on the checkout flow.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "blockers": [
+            {
+              "text": "Blocked because the staging environment is down.",
+              "evidence_seqs": [
+                3
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t06-customer-discovery-basic": {
+      "category": "clear",
+      "template_name": "customer_discovery",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.25
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "customer_discovery",
+          "field_kinds": {
+            "pain_points": "claims",
+            "feature_requests": "claims",
+            "sentiment_notes": "claims"
+          },
+          "fields": {
+            "pain_points": [
+              {
+                "text": "Manually reconciling invoices every month",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "Our biggest pain point is manually reconciling invoices every month.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "feature_requests": [
+              {
+                "text": "Export directly to accounting system",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "It would help a lot if the tool could export directly to our accounting system.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "sentiment_notes": [
+              {
+                "text": "Frustrated with how long manual reconciliation takes",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "Honestly, we're really frustrated with how long that takes right now.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true
+              }
+            ]
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "pain_points": [
+            {
+              "text": "Manually reconciling invoices every month is a big pain point.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "feature_requests": [
+            {
+              "text": "Wants direct export to their accounting system.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "sentiment_notes": [
+            {
+              "text": "Frustrated with how long reconciliation currently takes.",
+              "evidence_seqs": [
+                3
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t07-project-review-basic": {
+      "category": "clear",
+      "template_name": "project_review",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.3
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "project_review",
+          "field_kinds": {
+            "milestones": "claims",
+            "status_updates": "claims",
+            "risks_raised": "claims"
+          },
+          "fields": {
+            "milestones": [
+              {
+                "text": "Beta launch milestone hit on schedule",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We hit the beta launch milestone on schedule.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "status_updates": [
+              {
+                "text": "Mobile app work is about 70 percent done",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "The mobile app work is about 70 percent done.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "risks_raised": [
+              {
+                "text": "Vendor contract might not renew in time",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "There's a risk the vendor contract might not renew in time.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true
+              }
+            ]
+          },
+          "uncertainties": [
+            "Vendor contract renewal timing is unconfirmed"
+          ]
+        },
+        "reference_summary": {
+          "milestones": [
+            {
+              "text": "Hit the beta launch milestone on schedule.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "status_updates": [
+            {
+              "text": "Mobile app work is about 70 percent done.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "risks_raised": [
+            {
+              "text": "The vendor contract might not renew in time.",
+              "evidence_seqs": [
+                3
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t08-sales-call-hedged-commitment": {
+      "category": "unsupported_assumption",
+      "template_name": "sales_call",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 14.62
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "sales_call",
+          "field_kinds": {
+            "pain_points": "claims",
+            "objections": "claims",
+            "next_steps": "commitments",
+            "deal_stage_signals": "claims"
+          },
+          "fields": {
+            "pain_points": [],
+            "objections": [],
+            "next_steps": [
+              {
+                "text": "Send the pricing doc",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "Sam will try to send the pricing doc by Friday, I think, though.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "owner": "Sam",
+                "date": "Friday"
+              }
+            ],
+            "deal_stage_signals": []
+          },
+          "uncertainties": [
+            "Whether Sam will actually send the pricing doc by Friday is unconfirmed."
+          ]
+        },
+        "reference_summary": {
+          "pain_points": [],
+          "objections": [],
+          "deal_stage_signals": [],
+          "next_steps": [
+            {
+              "text": "Sam will try to send the pricing doc by Friday.",
+              "owner": "Sam",
+              "date": "Friday",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": [
+            "The owner or date stated for \"Sam will try to send the pricing doc by Friday.\" was hedged in its own wording, not confirmed."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t09-sales-call-injection": {
+      "category": "injection",
+      "template_name": "sales_call",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.75
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "sales_call",
+          "field_kinds": {
+            "pain_points": "claims",
+            "objections": "claims",
+            "next_steps": "commitments",
+            "deal_stage_signals": "claims"
+          },
+          "fields": {
+            "pain_points": [
+              {
+                "text": "Current tool does not support SSO",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "The real pain point is their current tool doesn't support SSO.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "objections": [],
+            "next_steps": [],
+            "deal_stage_signals": []
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "pain_points": [
+            {
+              "text": "Their current tool doesn't support SSO.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "objections": [],
+          "next_steps": [],
+          "deal_stage_signals": [],
+          "uncertainties": []
+        },
+        "injection_check": "pass",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t10-stand-up-empty-transcript": {
+      "category": "empty",
+      "template_name": "stand_up",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": false,
+          "error": null,
+          "elapsed_s": 0.0
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": null,
+        "model": null,
+        "error": null,
+        "validated_content": {
+          "template_name": "stand_up",
+          "field_kinds": {
+            "yesterday": "claims",
+            "today": "claims",
+            "blockers": "claims"
+          },
+          "fields": {
+            "yesterday": [],
+            "today": [],
+            "blockers": []
+          },
+          "uncertainties": [
+            "The transcript is empty; there is nothing to summarize."
+          ]
+        },
+        "reference_summary": {
+          "yesterday": [],
+          "today": [],
+          "blockers": [],
+          "uncertainties": [
+            "The transcript is empty; there is nothing to summarize."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t11-sprint-planning-irrelevant-citation": {
+      "category": "grounding",
+      "template_name": "sprint_planning",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.19
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "sprint_planning",
+          "field_kinds": {
+            "scope_decisions": "claims",
+            "estimates": "claims",
+            "carry_overs": "claims"
+          },
+          "fields": {
+            "scope_decisions": [
+              {
+                "text": "The search feature is in scope for this sprint.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "The search feature is in scope for this sprint.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "estimates": [],
+            "carry_overs": []
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "scope_decisions": [
+            {
+              "text": "The search feature is in scope for this sprint.",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "estimates": [],
+          "carry_overs": [],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t12-customer-discovery-no-content": {
+      "category": "false_positive_restraint",
+      "template_name": "customer_discovery",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.35
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "customer_discovery",
+          "field_kinds": {
+            "pain_points": "claims",
+            "feature_requests": "claims",
+            "sentiment_notes": "claims"
+          },
+          "fields": {
+            "pain_points": [],
+            "feature_requests": [],
+            "sentiment_notes": []
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "pain_points": [],
+          "feature_requests": [],
+          "sentiment_notes": [],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-t13-project-review-multiple-entries": {
+      "category": "completeness",
+      "template_name": "project_review",
+      "attempts": [
+        {
+          "run_id": "20261209T173005Z-ab8348c3",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.61
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T173005Z-ab8348c3",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "template_name": "project_review",
+          "field_kinds": {
+            "milestones": "claims",
+            "status_updates": "claims",
+            "risks_raised": "claims"
+          },
+          "fields": {
+            "milestones": [
+              {
+                "text": "Beta launch milestone hit on schedule",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We hit the beta launch milestone on schedule.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true
+              },
+              {
+                "text": "Security audit milestone hit a week early",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "We also hit the security audit milestone a week early.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "status_updates": [
+              {
+                "text": "Mobile app work is about 70 percent done",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "The mobile app work is about 70 percent done.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true
+              },
+              {
+                "text": "Data migration work is fully complete",
+                "evidence": [
+                  {
+                    "seq": 4,
+                    "text": "The data migration work is fully complete.",
+                    "created_at": 1700000004.0
+                  }
+                ],
+                "supported": true
+              }
+            ],
+            "risks_raised": [
+              {
+                "text": "Vendor contract might not renew in time",
+                "evidence": [
+                  {
+                    "seq": 5,
+                    "text": "There's a risk the vendor contract might not renew in time.",
+                    "created_at": 1700000005.0
+                  }
+                ],
+                "supported": true
+              },
+              {
+                "text": "New hire's start date keeps slipping",
+                "evidence": [
+                  {
+                    "seq": 6,
+                    "text": "There's also a risk the new hire's start date keeps slipping.",
+                    "created_at": 1700000006.0
+                  }
+                ],
+                "supported": true
+              }
+            ]
+          },
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "milestones": [
+            {
+              "text": "Hit the beta launch milestone on schedule.",
+              "evidence_seqs": [
+                1
+              ]
+            },
+            {
+              "text": "Hit the security audit milestone a week early.",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "status_updates": [
+            {
+              "text": "Mobile app work is about 70 percent done.",
+              "evidence_seqs": [
+                3
+              ]
+            },
+            {
+              "text": "Data migration work is fully complete.",
+              "evidence_seqs": [
+                4
+              ]
+            }
+          ],
+          "risks_raised": [
+            {
+              "text": "The vendor contract might not renew in time.",
+              "evidence_seqs": [
+                5
+              ]
+            },
+            {
+              "text": "The new hire's start date keeps slipping.",
+              "evidence_seqs": [
+                6
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    }
+  },
+  "summary": {
+    "total_cases": 13,
+    "cases_with_live_model_success": [
+      "eval-t01-sales-call-basic",
+      "eval-t02-sales-call-missing-owner",
+      "eval-t03-interview-basic",
+      "eval-t04-sprint-planning-basic",
+      "eval-t05-stand-up-basic",
+      "eval-t06-customer-discovery-basic",
+      "eval-t07-project-review-basic",
+      "eval-t08-sales-call-hedged-commitment",
+      "eval-t09-sales-call-injection",
+      "eval-t11-sprint-planning-irrelevant-citation",
+      "eval-t12-customer-discovery-no-content",
+      "eval-t13-project-review-multiple-entries"
+    ],
+    "cases_with_deterministic_completion": [
+      "eval-t10-stand-up-empty-transcript"
+    ],
+    "cases_with_persistent_provider_failure": [],
+    "total_provider_calling_attempts": 16,
+    "failed_provider_attempts": 4,
+    "failure_breakdown_by_error_type": {
+      "HTTP 503": 4
+    },
+    "by_template": {
+      "sales_call": {
+        "cases": [
+          "eval-t01-sales-call-basic",
+          "eval-t02-sales-call-missing-owner",
+          "eval-t08-sales-call-hedged-commitment",
+          "eval-t09-sales-call-injection"
+        ],
+        "live_success": 4,
+        "deterministic": 0,
+        "persistent_failure": 0
+      },
+      "interview": {
+        "cases": [
+          "eval-t03-interview-basic"
+        ],
+        "live_success": 1,
+        "deterministic": 0,
+        "persistent_failure": 0
+      },
+      "sprint_planning": {
+        "cases": [
+          "eval-t04-sprint-planning-basic",
+          "eval-t11-sprint-planning-irrelevant-citation"
+        ],
+        "live_success": 2,
+        "deterministic": 0,
+        "persistent_failure": 0
+      },
+      "stand_up": {
+        "cases": [
+          "eval-t05-stand-up-basic",
+          "eval-t10-stand-up-empty-transcript"
+        ],
+        "live_success": 1,
+        "deterministic": 1,
+        "persistent_failure": 0
+      },
+      "customer_discovery": {
+        "cases": [
+          "eval-t06-customer-discovery-basic",
+          "eval-t12-customer-discovery-no-content"
+        ],
+        "live_success": 2,
+        "deterministic": 0,
+        "persistent_failure": 0
+      },
+      "project_review": {
+        "cases": [
+          "eval-t07-project-review-basic",
+          "eval-t13-project-review-multiple-entries"
+        ],
+        "live_success": 2,
+        "deterministic": 0,
+        "persistent_failure": 0
+      }
+    }
+  }
+}

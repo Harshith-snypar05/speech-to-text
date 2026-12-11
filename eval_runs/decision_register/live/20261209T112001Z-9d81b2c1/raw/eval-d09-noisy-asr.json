@@ -1,0 +1,27 @@
+{
+  "decisions": [
+    {
+      "text": "Roll back to the old version of the deploy",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        0
+      ]
+    },
+    {
+      "text": "Jamie is going to handle the rollback today probably",
+      "rationale": "",
+      "owner": "Jamie",
+      "date": "today",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "It is unconfirmed whether Jamie will definitely handle the rollback and whether it will happen today, as indicated by hedged phrasing.",
+    "The rationale for rolling back to the old version was not stated.",
+    "The exact date for rolling back to the old version was left unstated."
+  ]
+}

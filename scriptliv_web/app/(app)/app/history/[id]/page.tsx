@@ -4,6 +4,14 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, Card, Empty, Notice, Spinner, inputCls } from "@/components/ui";
+import { SummaryCard } from "@/components/summary-card";
+import { NotesCard } from "@/components/notes-card";
+import { DecisionsCard } from "@/components/decisions-card";
+import { ActionItemsCard } from "@/components/action-items-card";
+import { RisksCard } from "@/components/risks-card";
+import { OpenQuestionsCard } from "@/components/open-questions-card";
+import { AskCard } from "@/components/ask-card";
+import { MeetingTemplateCard } from "@/components/meeting-template-card";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { download, fmtTime, shareLink } from "@/lib/format";
@@ -147,6 +155,15 @@ export default function SessionDetail() {
               {lines.map((t, i) => <p key={i} className="leading-relaxed">{t}</p>)}
             </Card>
           )}
+
+          {!live && token && <SummaryCard token={token} sessionId={id} />}
+          {!live && token && <NotesCard token={token} sessionId={id} />}
+          {!live && token && <DecisionsCard token={token} sessionId={id} />}
+          {!live && token && <ActionItemsCard token={token} sessionId={id} />}
+          {!live && token && <RisksCard token={token} sessionId={id} />}
+          {!live && token && <OpenQuestionsCard token={token} sessionId={id} />}
+          {!live && token && <AskCard token={token} sessionId={id} />}
+          {!live && token && <MeetingTemplateCard token={token} sessionId={id} />}
 
           <div className="pt-2">
             {confirmDel ? (

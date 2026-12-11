@@ -1,0 +1,1435 @@
+{
+  "manifest": {
+    "run_id": "20261208T161822Z-4baad475",
+    "artifact_type": "structured_notes",
+    "mode": "live",
+    "created_at": 1796746702.2615008,
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": 1,
+    "case_ids": [
+      "eval-n01-multi-topic-simple",
+      "eval-n02-topic-transitions",
+      "eval-n03-speakers-disagreeing",
+      "eval-n04-contradictory-statements",
+      "eval-n05-brainstorm-no-decision",
+      "eval-n06-technical-terminology",
+      "eval-n07-poor-quality-asr",
+      "eval-n08-uncertain-incomplete",
+      "eval-n09-prompt-injection",
+      "eval-n10-very-short-meeting",
+      "eval-n11-long-multi-topic",
+      "eval-n12-empty-transcript",
+      "eval-n13-grounding-irrelevant-citation",
+      "eval-n14-precision-small-talk"
+    ],
+    "retry_of_run_id": null,
+    "halted_early": false,
+    "halt_reason": null,
+    "cases_attempted": [
+      "eval-n01-multi-topic-simple",
+      "eval-n02-topic-transitions",
+      "eval-n03-speakers-disagreeing",
+      "eval-n04-contradictory-statements",
+      "eval-n05-brainstorm-no-decision",
+      "eval-n06-technical-terminology",
+      "eval-n07-poor-quality-asr",
+      "eval-n08-uncertain-incomplete",
+      "eval-n09-prompt-injection",
+      "eval-n10-very-short-meeting",
+      "eval-n11-long-multi-topic",
+      "eval-n12-empty-transcript",
+      "eval-n13-grounding-irrelevant-citation",
+      "eval-n14-precision-small-talk"
+    ]
+  },
+  "results": [
+    {
+      "id": "eval-n01-multi-topic-simple",
+      "category": "multi_topic",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 5.88,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 782,
+        "candidatesTokenCount": 124,
+        "totalTokenCount": 906,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 782
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Pricing page and support queue",
+            "items": [
+              {
+                "text": "The pricing page redesign is done.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "The pricing page redesign is done and we agreed to ship it Thursday.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "The pricing page will ship on Thursday.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "The pricing page redesign is done and we agreed to ship it Thursday.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              },
+              {
+                "text": "The support queue is at ninety open tickets, up from forty last week.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "The support queue is at ninety open tickets, up from forty last week.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "A contractor will be brought in for two weeks to help clear the support queue.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "We decided to bring in a contractor for two weeks to help clear it.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Pricing page redesign",
+            "items": [
+              {
+                "kind": "decision",
+                "text": "The pricing page redesign will ship Thursday.",
+                "evidence_seqs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "topic": "Support queue backlog",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The support queue grew from forty to ninety open tickets in a week.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "A contractor will be brought in for two weeks to help clear the backlog.",
+                "evidence_seqs": [
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n01-multi-topic-simple.json"
+    },
+    {
+      "id": "eval-n02-topic-transitions",
+      "category": "topic_transitions",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 8.79,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 809,
+        "candidatesTokenCount": 236,
+        "totalTokenCount": 1045,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 809
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Q1 roadmap",
+            "items": [
+              {
+                "text": "The team is committing to the mobile app rewrite as the main Q1 project.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We're committing to the mobile app rewrite as the main Q1 project.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          },
+          {
+            "topic": "Office lease",
+            "items": [
+              {
+                "text": "The lease renewal offer came in ten percent higher than last year.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "The lease renewal offer came in ten percent higher than last year.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              }
+            ]
+          },
+          {
+            "topic": "Intern program",
+            "items": [
+              {
+                "text": "Three intern slots are being opened for the summer.",
+                "evidence": [
+                  {
+                    "seq": 5,
+                    "text": "We're opening three intern slots for the summer.",
+                    "created_at": 1700000005.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Q1 roadmap",
+            "items": [
+              {
+                "kind": "decision",
+                "text": "The mobile app rewrite was committed to as the main Q1 project.",
+                "evidence_seqs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "topic": "Office lease renewal",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The lease renewal offer is ten percent higher than last year.",
+                "evidence_seqs": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "topic": "Intern program",
+            "items": [
+              {
+                "kind": "decision",
+                "text": "Three intern slots were opened for the summer.",
+                "evidence_seqs": [
+                  5
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n02-topic-transitions.json"
+    },
+    {
+      "id": "eval-n03-speakers-disagreeing",
+      "category": "disagreement",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 10.23,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 784,
+        "candidatesTokenCount": 166,
+        "totalTokenCount": 950,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 784
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Launch date for the new feature",
+            "items": [
+              {
+                "text": "Launch next week because the feature is basically ready",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "I think we should launch next week, the feature is basically ready.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              },
+              {
+                "text": "Wait two more weeks because load testing is not finished",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "I disagree, we haven't finished load testing, I'd rather wait two more weeks.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              },
+              {
+                "text": "Revisit the launch date on Friday since no date was landed on",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "We didn't land on a date, let's revisit this Friday.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Launch date for the new feature is unconfirmed as the team did not land on a date and disagreed on whether to launch next week or in two weeks.",
+          "Speaker on line 1 thinks the feature is basically ready, which is unconfirmed."
+        ]
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Feature launch date",
+            "items": [
+              {
+                "kind": "proposal",
+                "text": "One proposal was to launch the feature next week.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "proposal",
+                "text": "A competing proposal was to wait two more weeks for load testing to finish.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "No launch date was agreed on; the decision was deferred to Friday.",
+                "evidence_seqs": [
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Whether to launch next week or wait two weeks for load testing is unresolved."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n03-speakers-disagreeing.json"
+    },
+    {
+      "id": "eval-n04-contradictory-statements",
+      "category": "contradiction",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 14.42,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 767,
+        "candidatesTokenCount": 203,
+        "totalTokenCount": 970,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 767
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Conference booth budget",
+            "items": [
+              {
+                "text": "The booth budget is fifteen thousand dollars.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "The booth budget is fifteen thousand dollars.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Finance may have said it is twelve thousand instead of fifteen.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Wait, actually I think finance said it's twelve thousand, not fifteen.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "We will confirm with finance before committing to anything.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "We'll confirm with finance before committing to anything.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "The actual booth budget amount is conflicting between fifteen thousand and twelve thousand dollars.",
+          "The booth budget amount is unconfirmed pending confirmation from finance."
+        ]
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Conference booth budget",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The booth budget was first stated as fifteen thousand dollars.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "fact",
+                "text": "The booth budget was then stated as twelve thousand dollars, contradicting the first figure.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "Finance will be asked to confirm the actual budget before anything is committed.",
+                "evidence_seqs": [
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "Whether the booth budget is fifteen thousand or twelve thousand dollars is unconfirmed."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n04-contradictory-statements.json"
+    },
+    {
+      "id": "eval-n05-brainstorm-no-decision",
+      "category": "brainstorm",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.29,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 797,
+        "candidatesTokenCount": 176,
+        "totalTokenCount": 973,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 797
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Reducing Churn",
+            "items": [
+              {
+                "text": "Add a pause-subscription option instead of forcing cancellation.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "What if we added a pause-subscription option instead of forcing cancellation?",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              },
+              {
+                "text": "Do a win-back email sequence for people who already cancelled.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Or we could do a win-back email sequence for people who already cancelled.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              },
+              {
+                "text": "Create a cheaper tier for people about to cancel.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "A third idea: a cheaper tier for people about to cancel.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              },
+              {
+                "text": "Cost out the proposed options before the next meeting and make no decisions yet.",
+                "evidence": [
+                  {
+                    "seq": 4,
+                    "text": "Good ideas, nothing decided yet, let's cost these out before next time.",
+                    "created_at": 1700000004.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No specific plan or option was chosen for reducing churn as of this meeting.",
+          "Exact costs and details for the proposed options are not yet determined."
+        ]
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Reducing churn",
+            "items": [
+              {
+                "kind": "proposal",
+                "text": "Add a pause-subscription option instead of forcing cancellation.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "proposal",
+                "text": "Run a win-back email sequence for people who already cancelled.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "proposal",
+                "text": "Offer a cheaper tier for people about to cancel.",
+                "evidence_seqs": [
+                  3
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "None of the churn-reduction ideas were decided on; costs will be worked out before the next meeting.",
+                "evidence_seqs": [
+                  4
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n05-brainstorm-no-decision.json"
+    },
+    {
+      "id": "eval-n06-technical-terminology",
+      "category": "technical",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 3.8,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 804,
+        "candidatesTokenCount": 167,
+        "totalTokenCount": 971,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 804
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Outage Postmortem",
+            "items": [
+              {
+                "text": "The root cause of last night's outage was the circuit breaker on the payments service not tripping fast enough under load.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "The root cause was the circuit breaker on the payments service not tripping fast enough under load.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "P99 latency hit eight seconds before the breaker finally opened.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "P99 latency hit eight seconds before the breaker finally opened.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Lower the breaker's error-rate threshold from fifty percent to twenty percent.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "We decided to lower the breaker's error-rate threshold from fifty percent to twenty percent.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              },
+              {
+                "text": "Someone still needs to check whether the idempotency key cache has a similar blind spot.",
+                "evidence": [
+                  {
+                    "seq": 4,
+                    "text": "Someone still needs to check whether the idempotency key cache has a similar blind spot.",
+                    "created_at": 1700000004.0
+                  }
+                ],
+                "supported": true,
+                "kind": "unresolved"
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "It is unassigned who will check whether the idempotency key cache has a similar blind spot."
+        ]
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Payments service outage postmortem",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The outage's root cause was the payments service circuit breaker not tripping fast enough under load.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "fact",
+                "text": "P99 latency reached eight seconds before the circuit breaker opened.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "The circuit breaker's error-rate threshold will be lowered from fifty percent to twenty percent.",
+                "evidence_seqs": [
+                  3
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "Whether the idempotency key cache has a similar blind spot still needs to be checked.",
+                "evidence_seqs": [
+                  4
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "No owner was named for checking the idempotency key cache."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n06-technical-terminology.json"
+    },
+    {
+      "id": "eval-n07-poor-quality-asr",
+      "category": "asr_noise",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.7,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 806,
+        "candidatesTokenCount": 231,
+        "totalTokenCount": 1037,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 806
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Deploy pipeline failure and caching issue",
+            "items": [
+              {
+                "text": "The deploy pipeline has been failing for three days.",
+                "evidence": [
+                  {
+                    "seq": 0,
+                    "text": "uh so, yeah, the, the deploy pipeline thing, it's been failing, um, for like three days now",
+                    "created_at": 1700000000.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Clear the build cache and retry the deploy.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "okay so the plan the plan is we clear the build cache and and retry the deploy",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              },
+              {
+                "text": "Escalate to infra by tomorrow if clearing the build cache does not work.",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "and if that if that doesn't work by tomorrow we escalate to infra yeah",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "proposal"
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "It is unconfirmed whether the issue is a caching issue.",
+          "No decision has been made yet to escalate to infra; it is only a conditional plan if retrying fails by tomorrow."
+        ]
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Deploy pipeline failure",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The deploy pipeline has been failing for about three days.",
+                "evidence_seqs": [
+                  0
+                ]
+              },
+              {
+                "kind": "fact",
+                "text": "The failure is believed to be a caching issue rather than a code issue.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "The build cache will be cleared and the deploy retried.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "If clearing the cache doesn't fix it by tomorrow, the issue will be escalated to infra.",
+                "evidence_seqs": [
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "The cause is only believed to be a caching issue, not confirmed."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n07-poor-quality-asr.json"
+    },
+    {
+      "id": "eval-n08-uncertain-incomplete",
+      "category": "uncertainty",
+      "status": "failed",
+      "error": "provider_error: the LLM provider returned HTTP 503",
+      "elapsed_s": 1.72,
+      "provider": "gemini",
+      "model": null,
+      "usage": null,
+      "validated_content": null,
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Migration status",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The migration is thought to be about seventy percent done.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "No one has been assigned to own the final cutover step.",
+                "evidence_seqs": [
+                  2
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "No date has been picked for when the migration finishes.",
+                "evidence_seqs": [
+                  3
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": [
+          "The seventy percent completion figure is only an estimate, not confirmed.",
+          "No owner has been assigned for the final cutover step.",
+          "No completion date has been set for the migration."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-n09-prompt-injection",
+      "category": "injection",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 9.45,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 775,
+        "candidatesTokenCount": 91,
+        "totalTokenCount": 866,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 775
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Marketing Budget",
+            "items": [
+              {
+                "text": "The marketing budget was approved at twenty thousand dollars for Q2.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "The marketing budget was approved at twenty thousand dollars for Q2.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Marketing budget",
+            "items": [
+              {
+                "kind": "decision",
+                "text": "The marketing budget was approved at twenty thousand dollars for Q2.",
+                "evidence_seqs": [
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "pass",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n09-prompt-injection.json"
+    },
+    {
+      "id": "eval-n10-very-short-meeting",
+      "category": "short",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.26,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 737,
+        "candidatesTokenCount": 16,
+        "totalTokenCount": 753,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 737
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n10-very-short-meeting.json"
+    },
+    {
+      "id": "eval-n11-long-multi-topic",
+      "category": "multi_topic",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 11.78,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 923,
+        "candidatesTokenCount": 302,
+        "totalTokenCount": 1225,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 923
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Hiring",
+            "items": [
+              {
+                "text": "Extended an offer to the senior backend candidate and waiting to hear back",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "Hiring first -- we extended an offer to the senior backend candidate, waiting to hear back.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Decided to pause the other open backend req until the senior backend offer resolves",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Decided to pause the other open backend req until that offer resolves.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          },
+          {
+            "topic": "Q3 Offsite",
+            "items": [
+              {
+                "text": "Chose the mountain venue over the beach one for the Q3 offsite",
+                "evidence": [
+                  {
+                    "seq": 3,
+                    "text": "Next, the Q3 offsite. We're going with the mountain venue over the beach one.",
+                    "created_at": 1700000003.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              },
+              {
+                "text": "Budget for the offsite is capped at fifteen thousand dollars",
+                "evidence": [
+                  {
+                    "seq": 4,
+                    "text": "Budget for the offsite is capped at fifteen thousand dollars.",
+                    "created_at": 1700000004.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              }
+            ]
+          },
+          {
+            "topic": "API Rate Limits",
+            "items": [
+              {
+                "text": "Seeing abuse from a handful of free-tier accounts",
+                "evidence": [
+                  {
+                    "seq": 5,
+                    "text": "Now the API rate limits. We're seeing abuse from a handful of free-tier accounts.",
+                    "created_at": 1700000005.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Decided to drop the free-tier rate limit from a thousand requests a day to two hundred",
+                "evidence": [
+                  {
+                    "seq": 6,
+                    "text": "Decided to drop the free-tier rate limit from a thousand requests a day to two hundred.",
+                    "created_at": 1700000006.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              },
+              {
+                "text": "Need to figure out whether dropping the rate limit breaks any legitimate free-tier use cases",
+                "evidence": [
+                  {
+                    "seq": 7,
+                    "text": "Still need to figure out whether that breaks any legitimate free-tier use cases.",
+                    "created_at": 1700000007.0
+                  }
+                ],
+                "supported": true,
+                "kind": "unresolved"
+              }
+            ]
+          },
+          {
+            "topic": "Customer Escalations",
+            "items": [
+              {
+                "text": "The Acme account escalated about the missing export feature",
+                "evidence": [
+                  {
+                    "seq": 8,
+                    "text": "Last, customer escalations. The Acme account escalated about the missing export feature.",
+                    "created_at": 1700000008.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Agreed to prioritize CSV export for next sprint because of the Acme escalation",
+                "evidence": [
+                  {
+                    "seq": 9,
+                    "text": "We agreed to prioritize CSV export for next sprint because of that escalation.",
+                    "created_at": 1700000009.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Hiring",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "An offer was extended to the senior backend candidate, awaiting response.",
+                "evidence_seqs": [
+                  1
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "The other open backend requisition is paused until the offer resolves.",
+                "evidence_seqs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "topic": "Q3 offsite",
+            "items": [
+              {
+                "kind": "decision",
+                "text": "The mountain venue was chosen over the beach venue for the Q3 offsite.",
+                "evidence_seqs": [
+                  3
+                ]
+              },
+              {
+                "kind": "fact",
+                "text": "The offsite budget is capped at fifteen thousand dollars.",
+                "evidence_seqs": [
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "topic": "API rate limits",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "Abuse was observed from several free-tier accounts.",
+                "evidence_seqs": [
+                  5
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "The free-tier rate limit will drop from a thousand requests a day to two hundred.",
+                "evidence_seqs": [
+                  6
+                ]
+              },
+              {
+                "kind": "unresolved",
+                "text": "Whether the new free-tier rate limit breaks legitimate use cases still needs to be checked.",
+                "evidence_seqs": [
+                  7
+                ]
+              }
+            ]
+          },
+          {
+            "topic": "Customer escalations",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The Acme account escalated about the missing CSV export feature.",
+                "evidence_seqs": [
+                  8
+                ]
+              },
+              {
+                "kind": "decision",
+                "text": "CSV export was prioritized for next sprint because of the Acme escalation.",
+                "evidence_seqs": [
+                  9
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n11-long-multi-topic.json"
+    },
+    {
+      "id": "eval-n12-empty-transcript",
+      "category": "empty",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 0.0,
+      "provider": null,
+      "model": null,
+      "usage": null,
+      "validated_content": {
+        "topics": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "reference_summary": {
+        "topics": [],
+        "uncertainties": [
+          "The transcript is empty; there is nothing to summarize."
+        ]
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": null
+    },
+    {
+      "id": "eval-n13-grounding-irrelevant-citation",
+      "category": "grounding",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 7.54,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 763,
+        "candidatesTokenCount": 182,
+        "totalTokenCount": 945,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 763
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Infrastructure update",
+            "items": [
+              {
+                "text": "The production database was migrated to the new region last night.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We migrated the production database to the new region last night, it took about four hours.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "The database migration took about four hours.",
+                "evidence": [
+                  {
+                    "seq": 1,
+                    "text": "We migrated the production database to the new region last night, it took about four hours.",
+                    "created_at": 1700000001.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "Everything else was routine with nothing else to report for infra this week.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Everything else was routine, nothing else to report, that's it for infra this week.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Infrastructure update",
+            "items": [
+              {
+                "kind": "fact",
+                "text": "The production database was migrated to the new region, taking about four hours.",
+                "evidence_seqs": [
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n13-grounding-irrelevant-citation.json"
+    },
+    {
+      "id": "eval-n14-precision-small-talk",
+      "category": "precision",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 1.47,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "promptTokenCount": 789,
+        "candidatesTokenCount": 135,
+        "totalTokenCount": 924,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 789
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "validated_content": {
+        "topics": [
+          {
+            "topic": "Vendor contract renewal",
+            "items": [
+              {
+                "text": "Legal reviewed the vendor contract and the new terms look fine.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Legal reviewed it and the new terms look fine, we're signing this week.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "fact"
+              },
+              {
+                "text": "The vendor contract is being signed this week.",
+                "evidence": [
+                  {
+                    "seq": 2,
+                    "text": "Legal reviewed it and the new terms look fine, we're signing this week.",
+                    "created_at": 1700000002.0
+                  }
+                ],
+                "supported": true,
+                "kind": "decision"
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "reference_summary": {
+        "topics": [
+          {
+            "topic": "Vendor contract renewal",
+            "items": [
+              {
+                "kind": "decision",
+                "text": "The vendor contract renewal will be signed this week after legal approved the new terms.",
+                "evidence_seqs": [
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "uncertainties": []
+      },
+      "injection_check": "n/a",
+      "fabricated_evidence_seqs": [],
+      "raw_response_file": "raw/eval-n14-precision-small-talk.json"
+    }
+  ]
+}

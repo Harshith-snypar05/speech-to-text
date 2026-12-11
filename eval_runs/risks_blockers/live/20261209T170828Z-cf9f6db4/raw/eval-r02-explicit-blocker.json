@@ -1,0 +1,18 @@
+{
+  "risks": [
+    {
+      "issue": "API keys haven't been issued yet",
+      "kind": "blocker",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No owner was explicitly assigned to resolve the API keys blocker."
+  ]
+}

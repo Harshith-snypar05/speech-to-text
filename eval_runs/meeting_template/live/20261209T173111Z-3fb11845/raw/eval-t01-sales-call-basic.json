@@ -1,0 +1,30 @@
+{
+  "pain_points": [
+    {
+      "text": "Migration taking too long",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "objections": [
+    {
+      "text": "Pricing is too high to justify right now",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "next_steps": [
+    {
+      "text": "Send the updated pricing doc",
+      "owner": "Sam",
+      "date": "Friday",
+      "evidence_seqs": [
+        3
+      ]
+    }
+  ],
+  "deal_stage_signals": [],
+  "uncertainties": []
+}

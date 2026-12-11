@@ -125,6 +125,9 @@ def edit_transcript(session_id: str, body: TranscriptIn, user=Depends(current_us
 def delete_session(session_id: str, user=Depends(current_user), db=Depends(db_dep)):
     s = _owned(db, str(user["_id"]), session_id)
     db.transcript_events.delete_many({"session_id": session_id})
+    db.artifacts.delete_many({"session_id": session_id})   # Phase 2 generated/corrected content for this session
+    db.qa_turns.delete_many({"session_id": session_id})    # Phase 2 M7 Ask This Meeting history for this session
+    db.feedback.delete_many({"session_id": session_id})    # Phase 2 M9 feedback on this session's artifacts/turns
     db.sessions.delete_one({"_id": s["_id"]})  # usage records are kept: they are billing history, not transcript content
 
 

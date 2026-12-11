@@ -1,0 +1,9 @@
+{
+  "Which day did we decide to move deploys to?": {
+    "answered": true,
+    "answer": "Deploys were decided to be moved to Thursdays.",
+    "evidence_seqs": [
+      2
+    ]
+  }
+}

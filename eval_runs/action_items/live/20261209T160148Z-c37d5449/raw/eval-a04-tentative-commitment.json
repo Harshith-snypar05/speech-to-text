@@ -1,0 +1,16 @@
+{
+  "action_items": [
+    {
+      "task": "Get the report out tomorrow",
+      "owner": "Jamie",
+      "due_date": "tomorrow",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Jamie's commitment is hedged with 'probably' and 'I think'"
+  ]
+}

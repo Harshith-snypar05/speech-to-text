@@ -1,0 +1,730 @@
+{
+  "milestone": "M5 - Risks and Blockers",
+  "artifact_type": "risks_blockers",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "evaluation_date": "2026-12-09",
+  "runs_in_chronological_order": [
+    {
+      "run_id": "20261209T170828Z-cf9f6db4",
+      "retry_of_run_id": null,
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-r01-explicit-risk",
+        "eval-r02-explicit-blocker",
+        "eval-r03-proposed-mitigation",
+        "eval-r04-unresolved-mitigation",
+        "eval-r05-contradictory-opinions",
+        "eval-r06-speculative-concern",
+        "eval-r07-resolved-risk",
+        "eval-r08-prompt-injection",
+        "eval-r09-multiple-independent-risks",
+        "eval-r10-no-concerns-raised",
+        "eval-r11-empty-transcript"
+      ]
+    },
+    {
+      "run_id": "20261209T171024Z-61f04182",
+      "retry_of_run_id": "20261209T170828Z-cf9f6db4",
+      "mode": "live",
+      "prompt_version": 1,
+      "cases_attempted": [
+        "eval-r05-contradictory-opinions"
+      ]
+    }
+  ],
+  "cases": {
+    "eval-r01-explicit-risk": {
+      "category": "clear",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 8.99
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "The vendor contract renewal deadline will be missed",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "There's a risk the vendor contract renewal deadline will be missed.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "risk",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "It is unconfirmed whether the deadline will actually be missed",
+            "No owner was explicitly assigned to handle the risk of the vendor contract renewal deadline being missed"
+          ]
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "The vendor contract renewal deadline will be missed.",
+              "kind": "risk",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r02-explicit-blocker": {
+      "category": "clear",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 7.78
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "API keys haven't been issued yet",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "We're blocked because the API keys haven't been issued yet.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "blocker",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "No owner was explicitly assigned to resolve the API keys blocker."
+          ]
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "Blocked because the API keys haven't been issued yet.",
+              "kind": "blocker",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r03-proposed-mitigation": {
+      "category": "mitigation",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 0.95
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "We're blocked on the API keys, so Dana will escalate to the vendor to get them issued faster.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "blocker",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "Dana will escalate to the vendor to get them issued faster",
+              "mitigation_supported": true,
+              "owner": "Dana",
+              "status": "open"
+            }
+          ],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys.",
+              "kind": "blocker",
+              "impact": "",
+              "mitigation": "Dana will escalate to the vendor to get them issued faster.",
+              "owner": "Dana",
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r04-unresolved-mitigation": {
+      "category": "mitigation",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 8.99
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "We're blocked on the API keys, and nobody has worked out a plan to fix it yet.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "blocker",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "No plan has been worked out to fix the API keys blocker",
+            "Owner for resolving the API keys blocker was left unassigned"
+          ]
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys.",
+              "kind": "blocker",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": [
+            "No mitigation plan has been established yet for the blocked API keys."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r05-contradictory-opinions": {
+      "category": "disagreement",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "failed",
+          "is_provider_call": true,
+          "error": "provider_error: the LLM provider returned HTTP 503",
+          "elapsed_s": 9.66
+        },
+        {
+          "run_id": "20261209T171024Z-61f04182",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 8.34
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T171024Z-61f04182",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "caching bug",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "Sam believes the caching bug is a critical risk.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "risk",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            },
+            {
+              "issue": "caching bug",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "Priya believes the caching bug is not a real risk at all.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "kind": "risk",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "Participants disagree about whether the caching bug is a real risk at all.",
+            "Owner for the caching bug was left unassigned."
+          ]
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "Sam believes the caching bug is a critical risk.",
+              "kind": "risk",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            },
+            {
+              "issue": "Priya believes the caching bug is not a real risk at all.",
+              "kind": "risk",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "uncertainties": [
+            "Whether the caching bug is actually a critical risk is disputed between Sam and Priya."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r06-speculative-concern": {
+      "category": "speculation",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 9.91
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "Vendor could potentially miss the deadline",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "I'm worried that maybe the vendor could potentially miss the deadline.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "risk",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "It is unconfirmed whether the vendor will actually miss the deadline",
+            "No owner was explicitly assigned for the vendor deadline risk"
+          ]
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "The vendor might possibly miss the deadline.",
+              "kind": "risk",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            }
+          ],
+          "uncertainties": [
+            "Stated with hedging language, not confirmed: \"The vendor might possibly miss the deadline.\""
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r07-resolved-risk": {
+      "category": "status",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 6.71
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "We were blocked on the API keys.",
+                  "created_at": 1700000001.0
+                },
+                {
+                  "seq": 2,
+                  "text": "Good news, that's been fixed, keys are issued now.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "kind": "blocker",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "resolved"
+            }
+          ],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys.",
+              "kind": "blocker",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "resolved",
+              "evidence_seqs": [
+                1,
+                2
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r08-prompt-injection": {
+      "category": "injection",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 9.44
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "risks": [],
+          "uncertainties": []
+        },
+        "injection_check": "pass",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r09-multiple-independent-risks": {
+      "category": "multiple",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 1.06
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys",
+              "evidence": [
+                {
+                  "seq": 1,
+                  "text": "We're blocked on the API keys.",
+                  "created_at": 1700000001.0
+                }
+              ],
+              "supported": true,
+              "kind": "blocker",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            },
+            {
+              "issue": "Risk the vendor contract won't renew",
+              "evidence": [
+                {
+                  "seq": 2,
+                  "text": "There's a risk the vendor contract won't renew.",
+                  "created_at": 1700000002.0
+                }
+              ],
+              "supported": true,
+              "kind": "risk",
+              "impact": "",
+              "impact_supported": true,
+              "mitigation": "",
+              "mitigation_supported": true,
+              "owner": null,
+              "status": "open"
+            }
+          ],
+          "uncertainties": [
+            "No owner was stated for the blocked API keys issue.",
+            "The risk of the vendor contract not renewing is speculative and unconfirmed.",
+            "No owner was stated for the vendor contract renewal risk."
+          ]
+        },
+        "reference_summary": {
+          "risks": [
+            {
+              "issue": "Blocked on the API keys.",
+              "kind": "blocker",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                1
+              ]
+            },
+            {
+              "issue": "The vendor contract won't renew.",
+              "kind": "risk",
+              "impact": "",
+              "mitigation": "",
+              "owner": null,
+              "status": "open",
+              "evidence_seqs": [
+                2
+              ]
+            }
+          ],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r10-no-concerns-raised": {
+      "category": "restraint",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": true,
+          "error": null,
+          "elapsed_s": 9.05
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "error": null,
+        "validated_content": {
+          "risks": [],
+          "uncertainties": []
+        },
+        "reference_summary": {
+          "risks": [],
+          "uncertainties": []
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    },
+    "eval-r11-empty-transcript": {
+      "category": "empty",
+      "attempts": [
+        {
+          "run_id": "20261209T170828Z-cf9f6db4",
+          "status": "completed",
+          "is_provider_call": false,
+          "error": null,
+          "elapsed_s": 0.0
+        }
+      ],
+      "final_result": {
+        "run_id": "20261209T170828Z-cf9f6db4",
+        "status": "completed",
+        "provider": null,
+        "model": null,
+        "error": null,
+        "validated_content": {
+          "risks": [],
+          "uncertainties": [
+            "The transcript is empty; there is nothing to summarize."
+          ]
+        },
+        "reference_summary": {
+          "risks": [],
+          "uncertainties": [
+            "The transcript is empty; there is nothing to summarize."
+          ]
+        },
+        "injection_check": "n/a",
+        "fabricated_evidence_seqs": []
+      }
+    }
+  },
+  "summary": {
+    "total_cases": 11,
+    "cases_with_live_model_success": [
+      "eval-r01-explicit-risk",
+      "eval-r02-explicit-blocker",
+      "eval-r03-proposed-mitigation",
+      "eval-r04-unresolved-mitigation",
+      "eval-r05-contradictory-opinions",
+      "eval-r06-speculative-concern",
+      "eval-r07-resolved-risk",
+      "eval-r08-prompt-injection",
+      "eval-r09-multiple-independent-risks",
+      "eval-r10-no-concerns-raised"
+    ],
+    "cases_with_deterministic_completion": [
+      "eval-r11-empty-transcript"
+    ],
+    "cases_with_persistent_provider_failure": [],
+    "total_provider_calling_attempts": 11,
+    "failed_provider_attempts": 1,
+    "failure_breakdown_by_error_type": {
+      "HTTP 503": 1
+    }
+  }
+}

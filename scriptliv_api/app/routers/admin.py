@@ -247,6 +247,9 @@ def list_all_sessions(limit: int = Query(50, ge=1, le=500), skip: int = Query(0,
 def delete_session(session_id: str, db=Depends(db_dep)):
     """Admin delete session and events permanently."""
     db.transcript_events.delete_many({"session_id": session_id})
+    db.artifacts.delete_many({"session_id": session_id})
+    db.qa_turns.delete_many({"session_id": session_id})
+    db.feedback.delete_many({"session_id": session_id})
     db.sessions.delete_one({"session_id": session_id})
     return None
 

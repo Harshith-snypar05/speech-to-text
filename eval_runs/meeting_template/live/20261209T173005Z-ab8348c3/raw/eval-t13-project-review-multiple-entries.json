@@ -1,0 +1,45 @@
+{
+  "milestones": [
+    {
+      "text": "Beta launch milestone hit on schedule",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "text": "Security audit milestone hit a week early",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "text": "Mobile app work is about 70 percent done",
+      "evidence_seqs": [
+        3
+      ]
+    },
+    {
+      "text": "Data migration work is fully complete",
+      "evidence_seqs": [
+        4
+      ]
+    }
+  ],
+  "risks_raised": [
+    {
+      "text": "Vendor contract might not renew in time",
+      "evidence_seqs": [
+        5
+      ]
+    },
+    {
+      "text": "New hire's start date keeps slipping",
+      "evidence_seqs": [
+        6
+      ]
+    }
+  ],
+  "uncertainties": []
+}

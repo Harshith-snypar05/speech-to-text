@@ -1,0 +1,17 @@
+{
+  "decisions": [
+    {
+      "text": "Cut the marketing budget by twenty percent",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No owner was assigned for the marketing budget cut",
+    "No implementation date was specified for the marketing budget cut"
+  ]
+}

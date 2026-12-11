@@ -1,0 +1,24 @@
+{
+  "topics": [
+    {
+      "topic": "Vendor contract renewal",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "Legal reviewed the vendor contract and the new terms look fine.",
+          "evidence_seqs": [
+            2
+          ]
+        },
+        {
+          "kind": "decision",
+          "text": "The vendor contract is being signed this week.",
+          "evidence_seqs": [
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": []
+}

@@ -136,6 +136,24 @@ def test_non_admin_gets_403_on_every_admin_endpoint(client, world):
     assert client.delete("/v1/admin/sessions/anything", headers=h).status_code == 403
 
 
+def test_admin_delete_session_cascades_phase2_data(client, world, db):
+    """DEF-01: the admin delete-session path must cascade to Phase 2 artifacts/qa_turns/feedback too, same as
+    the ordinary user-facing delete-session route."""
+    ann = world["ann"]
+    client.post("/internal/v1/sessions/start", headers={"X-Relay-Secret": "test-relay-secret"},
+                json={"token": ann["token"], "session_id": "ann-sess"})
+    db.artifacts.insert_one({"session_id": "ann-sess", "owner_id": ann["id"], "type": "executive_summary", "versions": []})
+    db.qa_turns.insert_one({"session_id": "ann-sess", "owner_id": ann["id"], "question": "q", "answer": "", "answered": False})
+    db.feedback.insert_one({"session_id": "ann-sess", "owner_id": ann["id"], "artifact_type": "executive_summary",
+                            "version": 1, "category": "useful"})
+
+    assert client.delete("/v1/admin/sessions/ann-sess", headers=world["boss"]["h"]).status_code == 204
+
+    assert db.artifacts.count_documents({"session_id": "ann-sess"}) == 0
+    assert db.qa_turns.count_documents({"session_id": "ann-sess"}) == 0
+    assert db.feedback.count_documents({"session_id": "ann-sess"}) == 0
+
+
 def test_unauthenticated_gets_401_on_admin_patch(client, world):
     assert client.patch(f"/v1/admin/users/{world['ann']['id']}", json={"disabled": True}).status_code == 401
 

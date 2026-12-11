@@ -1,0 +1,28 @@
+{
+  "decisions": [
+    {
+      "text": "Launch on the 15th.",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "text": "Push back the launch date to the 22nd.",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Owner was explicitly never stated for the decision to launch on the 15th.",
+    "Date was explicitly never stated for the decision to launch on the 15th.",
+    "Owner was explicitly never stated for the decision to push back the launch date to the 22nd.",
+    "Date was explicitly never stated for the decision to push back the launch date to the 22nd."
+  ]
+}

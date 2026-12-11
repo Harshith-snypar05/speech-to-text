@@ -1,0 +1,20 @@
+{
+  "run_id": "20261209T160519Z-e214179e",
+  "artifact_type": "action_items",
+  "mode": "live",
+  "created_at": 1796832319.2907362,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "case_ids": [
+    "eval-a01-explicit-owner-and-deadline",
+    "eval-a09-unsupported-commitment"
+  ],
+  "retry_of_run_id": "20261209T160341Z-6988db51",
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-a01-explicit-owner-and-deadline",
+    "eval-a09-unsupported-commitment"
+  ]
+}

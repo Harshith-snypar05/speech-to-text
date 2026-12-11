@@ -1,0 +1,25 @@
+{
+  "decisions": [
+    {
+      "text": "Migrate the API to v2",
+      "rationale": "",
+      "owner": "Sam",
+      "date": "end of month",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "text": "Renew the office lease",
+      "rationale": "",
+      "owner": "",
+      "date": "",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No one has been assigned to handle the office lease paperwork yet."
+  ]
+}

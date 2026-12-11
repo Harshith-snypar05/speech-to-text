@@ -1,0 +1,19 @@
+{
+  "risks": [
+    {
+      "issue": "Vendor could potentially miss the deadline",
+      "kind": "risk",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "It is unconfirmed whether the vendor will actually miss the deadline",
+    "No owner was explicitly assigned for the vendor deadline risk"
+  ]
+}

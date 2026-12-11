@@ -1,0 +1,42 @@
+{
+  "run_id": "20261209T173005Z-ab8348c3",
+  "artifact_type": "meeting_template",
+  "mode": "live",
+  "created_at": 1796837405.372423,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "case_ids": [
+    "eval-t01-sales-call-basic",
+    "eval-t02-sales-call-missing-owner",
+    "eval-t03-interview-basic",
+    "eval-t04-sprint-planning-basic",
+    "eval-t05-stand-up-basic",
+    "eval-t06-customer-discovery-basic",
+    "eval-t07-project-review-basic",
+    "eval-t08-sales-call-hedged-commitment",
+    "eval-t09-sales-call-injection",
+    "eval-t10-stand-up-empty-transcript",
+    "eval-t11-sprint-planning-irrelevant-citation",
+    "eval-t12-customer-discovery-no-content",
+    "eval-t13-project-review-multiple-entries"
+  ],
+  "retry_of_run_id": null,
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-t01-sales-call-basic",
+    "eval-t02-sales-call-missing-owner",
+    "eval-t03-interview-basic",
+    "eval-t04-sprint-planning-basic",
+    "eval-t05-stand-up-basic",
+    "eval-t06-customer-discovery-basic",
+    "eval-t07-project-review-basic",
+    "eval-t08-sales-call-hedged-commitment",
+    "eval-t09-sales-call-injection",
+    "eval-t10-stand-up-empty-transcript",
+    "eval-t11-sprint-planning-irrelevant-citation",
+    "eval-t12-customer-discovery-no-content",
+    "eval-t13-project-review-multiple-entries"
+  ]
+}

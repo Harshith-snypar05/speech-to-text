@@ -1,0 +1,16 @@
+{
+  "action_items": [
+    {
+      "task": "Sam will draft the proposal",
+      "owner": "Sam",
+      "due_date": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "No timeline was specified for Sam to draft the proposal."
+  ]
+}

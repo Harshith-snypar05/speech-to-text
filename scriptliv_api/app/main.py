@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from . import account_deletion
 from .config import get_settings, production_problems
 from .db import get_db
-from .routers import account, admin, billing, internal, sessions, usage_routes
+from .routers import account, admin, billing, intelligence, internal, sessions, usage_routes
 
 if os.environ.get("SCRIPTLIV_ENV", "").lower() == "production":
     _problems = production_problems()
@@ -81,5 +81,5 @@ def healthz():
     return {"ok": True}
 
 
-for r in (account.router, admin.router, billing.router, usage_routes.router, sessions.router, internal.router):
+for r in (account.router, admin.router, billing.router, usage_routes.router, sessions.router, internal.router, intelligence.router):
     app.include_router(r)

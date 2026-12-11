@@ -1,0 +1,30 @@
+{
+  "risks": [
+    {
+      "issue": "caching bug",
+      "kind": "risk",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    },
+    {
+      "issue": "caching bug",
+      "kind": "risk",
+      "impact": "",
+      "mitigation": "",
+      "owner": "",
+      "status": "open",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Participants disagree about whether the caching bug is a real risk at all.",
+    "Owner for the caching bug was left unassigned."
+  ]
+}

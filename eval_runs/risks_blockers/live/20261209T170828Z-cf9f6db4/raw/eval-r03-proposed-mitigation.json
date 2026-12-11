@@ -1,0 +1,16 @@
+{
+  "risks": [
+    {
+      "issue": "Blocked on the API keys",
+      "kind": "blocker",
+      "impact": "",
+      "mitigation": "Dana will escalate to the vendor to get them issued faster",
+      "owner": "Dana",
+      "status": "open",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": []
+}

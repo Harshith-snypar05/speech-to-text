@@ -453,6 +453,27 @@ def test_delete_session_keeps_usage_history(client, user):
     assert client.get("/v1/usage", headers=user["h"]).json()["included_used_seconds"] == 60
 
 
+def test_delete_session_cascades_phase2_data_but_spares_a_sibling_session(client, user, db):
+    """Deleting a session must also remove its Phase 2 artifacts/qa_turns/feedback (DEF-01) -- but a sibling
+    session's own Phase 2 data, deleted or not, must never be touched."""
+    client.post("/internal/v1/sessions/start", headers=R, json={"token": user["token"], "session_id": "sess-01"})
+    client.post("/internal/v1/sessions/start", headers=R, json={"token": user["token"], "session_id": "sess-02"})
+    for sid in ("sess-01", "sess-02"):
+        db.artifacts.insert_one({"session_id": sid, "owner_id": user["id"], "type": "executive_summary", "versions": []})
+        db.qa_turns.insert_one({"session_id": sid, "owner_id": user["id"], "question": "q", "answer": "", "answered": False})
+        db.feedback.insert_one({"session_id": sid, "owner_id": user["id"], "artifact_type": "executive_summary",
+                                "version": 1, "category": "useful"})
+
+    assert client.delete("/v1/sessions/sess-01", headers=user["h"]).status_code == 204
+
+    assert db.artifacts.count_documents({"session_id": "sess-01"}) == 0
+    assert db.qa_turns.count_documents({"session_id": "sess-01"}) == 0
+    assert db.feedback.count_documents({"session_id": "sess-01"}) == 0
+    assert db.artifacts.count_documents({"session_id": "sess-02"}) == 1
+    assert db.qa_turns.count_documents({"session_id": "sess-02"}) == 1
+    assert db.feedback.count_documents({"session_id": "sess-02"}) == 1
+
+
 # --- verified email is required for transcription, share links and purchases (unverified may still sign in and read) ---
 
 def test_unverified_can_sign_in_view_profile_and_request_another_email(client, unverified_user):

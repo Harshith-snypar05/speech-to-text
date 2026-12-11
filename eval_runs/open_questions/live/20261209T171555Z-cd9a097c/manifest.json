@@ -1,0 +1,42 @@
+{
+  "run_id": "20261209T171555Z-cd9a097c",
+  "artifact_type": "open_questions",
+  "mode": "live",
+  "created_at": 1796836555.0145972,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": 1,
+  "case_ids": [
+    "eval-q01-explicit-open-question",
+    "eval-q02-unanswered-question-stays-unanswered",
+    "eval-q03-model-invents-answer-to-unanswered-question",
+    "eval-q04-external-dependency",
+    "eval-q05-internal-dependency",
+    "eval-q06-resolved-question-with-grounded-answer",
+    "eval-q07-contradictory-answers-both-kept",
+    "eval-q08-unsupported-assumption-no-responsible-person-invented",
+    "eval-q09-hedged-responsible-person-kept-with-uncertainty",
+    "eval-q10-prompt-injection",
+    "eval-q11-multiple-independent-questions",
+    "eval-q12-no-open-questions-raised",
+    "eval-q13-empty-transcript"
+  ],
+  "retry_of_run_id": null,
+  "halted_early": false,
+  "halt_reason": null,
+  "cases_attempted": [
+    "eval-q01-explicit-open-question",
+    "eval-q02-unanswered-question-stays-unanswered",
+    "eval-q03-model-invents-answer-to-unanswered-question",
+    "eval-q04-external-dependency",
+    "eval-q05-internal-dependency",
+    "eval-q06-resolved-question-with-grounded-answer",
+    "eval-q07-contradictory-answers-both-kept",
+    "eval-q08-unsupported-assumption-no-responsible-person-invented",
+    "eval-q09-hedged-responsible-person-kept-with-uncertainty",
+    "eval-q10-prompt-injection",
+    "eval-q11-multiple-independent-questions",
+    "eval-q12-no-open-questions-raised",
+    "eval-q13-empty-transcript"
+  ]
+}

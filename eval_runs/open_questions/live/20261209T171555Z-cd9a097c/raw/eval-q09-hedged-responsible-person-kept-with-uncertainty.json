@@ -1,0 +1,21 @@
+{
+  "open_questions": [
+    {
+      "question": "What is the vendor contract question?",
+      "kind": "question",
+      "context": "",
+      "related_to": "",
+      "responsible": "Sam",
+      "follow_up": "follow up by Friday",
+      "resolution_status": "open",
+      "answer": "",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "uncertainties": [
+    "The vendor contract question itself is unstated and hedged.",
+    "It is unconfirmed whether Sam will actually follow up by Friday due to hedged phrasing."
+  ]
+}

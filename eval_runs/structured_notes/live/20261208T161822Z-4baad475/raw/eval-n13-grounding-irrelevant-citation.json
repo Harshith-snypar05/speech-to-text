@@ -1,0 +1,31 @@
+{
+  "topics": [
+    {
+      "topic": "Infrastructure update",
+      "items": [
+        {
+          "kind": "fact",
+          "text": "The production database was migrated to the new region last night.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "fact",
+          "text": "The database migration took about four hours.",
+          "evidence_seqs": [
+            1
+          ]
+        },
+        {
+          "kind": "fact",
+          "text": "Everything else was routine with nothing else to report for infra this week.",
+          "evidence_seqs": [
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "uncertainties": []
+}

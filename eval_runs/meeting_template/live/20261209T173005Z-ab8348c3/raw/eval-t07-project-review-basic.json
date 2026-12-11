@@ -1,0 +1,29 @@
+{
+  "milestones": [
+    {
+      "text": "Beta launch milestone hit on schedule",
+      "evidence_seqs": [
+        1
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "text": "Mobile app work is about 70 percent done",
+      "evidence_seqs": [
+        2
+      ]
+    }
+  ],
+  "risks_raised": [
+    {
+      "text": "Vendor contract might not renew in time",
+      "evidence_seqs": [
+        3
+      ]
+    }
+  ],
+  "uncertainties": [
+    "Vendor contract renewal timing is unconfirmed"
+  ]
+}
