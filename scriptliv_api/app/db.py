@@ -72,3 +72,40 @@ def ensure_indexes(db):
     db.qa_turns.create_index([("session_id", ASCENDING), ("created_at", ASCENDING)])
     # Evaluation Feedback (Phase 2, Milestone 9): append-only, not unique -- many feedback entries per session.
     db.feedback.create_index([("session_id", ASCENDING), ("created_at", ASCENDING)])
+    # Workspace membership (Phase 3, Milestone 3.2.1): one membership per (workspace, user) pair.
+    db.workspace_memberships.create_index([("workspace_id", ASCENDING), ("user_id", ASCENDING)], unique=True)
+    # Connector ownership (Phase 3, Milestone 3.2.3): owner_canonical is the one field authorization code
+    # queries directly (personal:<user_id> / shared:<workspace_id>, reusing WorkspaceIdentity's own scheme).
+    db.connectors.create_index("owner_canonical")
+    # D2 cleanup lookup ("every connector this shared workspace owns") -- sparse, since a personal
+    # connector's owner_workspace_id is always None.
+    db.connectors.create_index("owner_workspace_id", sparse=True)
+    # D1 (OWNER APPROVED 2026-12-12): multiple connectors per provider are allowed -- deliberately no unique
+    # index on (owner_canonical, provider).
+    db.connector_permissions.create_index("connector_id")
+    # One role-grant per (connector, role) -- partial, since grantee_role is only set when grantee_kind="role".
+    db.connector_permissions.create_index([("connector_id", ASCENDING), ("grantee_role", ASCENDING)], unique=True,
+                                          partialFilterExpression={"grantee_kind": "role"})
+    # One user-grant per (connector, user) -- partial, since grantee_user_id is only set when grantee_kind="user".
+    # Also serves D2's cleanup query directly (connector_id in [...] AND grantee_user_id == X).
+    db.connector_permissions.create_index([("connector_id", ASCENDING), ("grantee_user_id", ASCENDING)], unique=True,
+                                          partialFilterExpression={"grantee_kind": "user"})
+    # Encrypted connector credentials (Phase 3, Milestone 3.2.4): exactly one credential per (connector,
+    # type) pair -- makes the credential ciphertext's own AAD context actually unique, not merely assumed
+    # to be (OWNER APPROVED 2026-12-14, phase3_2_implementation_plan.md SS23.5 Finding 3).
+    db.connector_credentials.create_index([("connector_id", ASCENDING), ("credential_type", ASCENDING)], unique=True)
+    # OAuth pending-authorization records (Phase 3, Milestone 3.2.5, Stage 1, plan doc SS34): short-lived,
+    # self-expiring at the exact moment stamped in `expires_at_dt` -- never a long-lived credential, same
+    # TTL pattern as db.throttle above. `expires_at_dt` exists ONLY for this index; every application-
+    # level expiry check uses the separate `created_at` epoch float instead (see
+    # app/oauth_foundation.py::create_pending_authorization's own docstring for why). Lookup is by
+    # `state` directly.
+    db.oauth_pending_states.create_index("expires_at_dt", expireAfterSeconds=0)
+    db.oauth_pending_states.create_index("state", unique=True)
+    # OAuth audit events (Phase 3, Milestone 3.2.5, Stage 2, plan doc SS36, OWNER AUTHORIZED 2026-12-28):
+    # append-only, never updated or deleted by application code; queried by connector for its own history.
+    db.oauth_audit_events.create_index([("connector_id", ASCENDING), ("at", ASCENDING)])
+    # Concurrent-refresh coordination (Stage 2): a credential claimed for refresh must be found quickly
+    # by (_id, refreshing) in the atomic find_one_and_update in app/oauth_foundation.py::
+    # claim_credential_for_refresh -- the existing _id index alone already covers the single-document
+    # lookup; no separate index needed for the boolean `refreshing` field at this scale.

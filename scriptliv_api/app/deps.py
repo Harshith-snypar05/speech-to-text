@@ -47,6 +47,15 @@ def db_dep():
     return get_db()
 
 
+def store_dep():
+    """The real, production KeychainKEKStore (KEK_SERVICE/KEK_ACCOUNT) -- the one place a router
+    constructs it, same pattern as `db_dep`. Tests override this dependency (FastAPI's own
+    `app.dependency_overrides` mechanism, already used elsewhere in this test suite) rather than letting
+    a real Keychain call happen during any automated test."""
+    from .credentials import SwiftKeychainKEKStore
+    return SwiftKeychainKEKStore()
+
+
 def current_user(authorization: str | None = Header(default=None), db=Depends(db_dep)) -> dict:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, {"code": "unauthenticated", "message": "Sign in required."})

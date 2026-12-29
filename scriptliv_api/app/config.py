@@ -79,6 +79,16 @@ class Settings:
     # users") -- gemini-3.5-flash-lite is the replacement it names, and the one the Milestone 1 eval harness
     # ran all 13 cases against successfully (2026-12-08).
     gemini_model: str = field(default_factory=lambda: os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
+    # Jira Cloud OAuth 2.0 (3LO) connector (P3.2.5 Stage 2, OWNER AUTHORIZED 2026-12-28, sandbox-only).
+    # Deployment-specific; this module never invents a value. All four must be set for
+    # app.oauth_jira_adapter.configure_jira_from_env to activate Jira -- Jira stays on DisconnectedAdapter
+    # (every oauth/connect call for it 400s with provider_not_configured) if any is missing. JIRA_SCOPES
+    # is space-separated; must include "offline_access" to receive a refresh token at all (Atlassian
+    # requirement, confirmed via official docs).
+    jira_client_id: str = field(default_factory=lambda: os.environ.get("JIRA_CLIENT_ID", ""))
+    jira_client_secret: str = field(default_factory=lambda: os.environ.get("JIRA_CLIENT_SECRET", ""))
+    jira_redirect_uri: str = field(default_factory=lambda: os.environ.get("JIRA_REDIRECT_URI", ""))
+    jira_scopes: str = field(default_factory=lambda: os.environ.get("JIRA_SCOPES", ""))
 
 
 def get_settings() -> Settings:

@@ -1,4 +1,6 @@
+import logging
 import os
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -6,15 +8,24 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+access_log = logging.getLogger("scriptliv.access")
+
 from . import account_deletion
+from . import oauth_jira_adapter
 from .config import get_settings, production_problems
 from .db import get_db
-from .routers import account, admin, billing, intelligence, internal, sessions, usage_routes
+from .routers import account, admin, billing, connectors, intelligence, internal, oauth, sessions, usage_routes, workspaces
 
 if os.environ.get("SCRIPTLIV_ENV", "").lower() == "production":
     _problems = production_problems()
     if _problems:
         raise RuntimeError("Refusing to start in production: " + "; ".join(_problems))
+
+# P3.2.5 Stage 2 (OWNER AUTHORIZED 2026-12-28, sandbox-only): activates Jira ONLY if every required
+# JIRA_* env var is set (see app/config.py, app/oauth_jira_adapter.py::configure_jira_from_env). A no-op,
+# never an error, when they are absent -- Jira then stays on DisconnectedAdapter like every other
+# provider. Logs activation state but never a secret value.
+access_log.info("oauth_jira_configured=%s", oauth_jira_adapter.configure_jira_from_env(get_settings()))
 
 # Interactive docs / openapi.json list every route (incl. /internal/*); published only when explicitly enabled for local dev.
 _DOCS = os.environ.get("SCRIPTLIV_ENABLE_DOCS", "").lower() in ("1", "true", "yes")
@@ -35,6 +46,27 @@ app = FastAPI(title="ScriptLiv API", version="0.1.0", lifespan=lifespan,
 
 app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_origins, allow_methods=["*"], allow_headers=["*"],
                    allow_credentials=False)
+
+
+@app.middleware("http")
+async def redacted_access_log(request: Request, call_next):
+    """The ONE access-log line every request produces: method, PATH ONLY (never `request.url.query`,
+    never the raw query string), status, duration. Added specifically because uvicorn's own default
+    access logger prints the full request line INCLUDING the query string -- verified live: a GET to
+    `/v1/oauth/callback?state=...&code=...` puts both the OAuth `state` and the raw authorization `code`
+    in cleartext in that log. `run_staging.py` disables uvicorn's own access log
+    (`access_log=False`) specifically so this redacted line is the only one produced for a request made
+    through that entrypoint -- an operator starting uvicorn any other way (e.g. the bare `uvicorn
+    app.main:app` CLI for local dev) must pass `--no-access-log` themselves; that invocation lives outside
+    this repository and cannot be forced from here.
+
+    Never logs headers (an `Authorization: Bearer ...` header would otherwise leak the same way) or the
+    request body."""
+    start = time.monotonic()
+    response = await call_next(request)
+    duration_ms = (time.monotonic() - start) * 1000
+    access_log.info("%s %s -> %d (%.1fms)", request.method, request.url.path, response.status_code, duration_ms)
+    return response
 
 
 @app.exception_handler(HTTPException)
@@ -81,5 +113,6 @@ def healthz():
     return {"ok": True}
 
 
-for r in (account.router, admin.router, billing.router, usage_routes.router, sessions.router, internal.router, intelligence.router):
+for r in (account.router, admin.router, billing.router, usage_routes.router, sessions.router, internal.router, intelligence.router,
+          workspaces.router, connectors.router, oauth.router):
     app.include_router(r)
