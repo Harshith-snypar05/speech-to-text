@@ -1,0 +1,105 @@
+INFO:parakeet_relay:using ParakeetNativeEngine (model loaded once, shared library found)
+parakeet_init_from_file_with_params_no_state: loading model from '/Users/snypartech/Downloads/Snypar/STT/whisper.cpp/models/ggml-parakeet-tdt-0.6b-v2-q8_0.bin'
+parakeet_init_with_params_no_state: use gpu    = 1
+parakeet_init_with_params_no_state: gpu_device = 0
+ggml_metal_device_init: tensor API disabled for pre-M5 and pre-A19 devices
+ggml_metal_library_init: using embedded metal library
+ggml_metal_library_compile_all: compiled 'fa_aux' library in 0.005 sec
+ggml_metal_library_compile_all: compiled 'fa_f16' library in 0.010 sec
+ggml_metal_library_compile_all: compiled 'fa_f32' library in 0.050 sec
+ggml_metal_library_compile_all: compiled 'fa_q4_0' library in 0.007 sec
+ggml_metal_library_compile_all: compiled 'fa_q4_1' library in 0.010 sec
+ggml_metal_library_compile_all: compiled 'fa_q5_0' library in 0.048 sec
+ggml_metal_library_compile_all: compiled 'fa_q5_1' library in 0.046 sec
+ggml_metal_library_compile_all: compiled 'fa_q8_0' library in 0.044 sec
+ggml_metal_library_compile_all: compiled 'fa_tensor' library in 0.004 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_f16' library in 0.055 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_f32' library in 0.046 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_q4_0' library in 0.036 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_q4_1' library in 0.041 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_q5_0' library in 0.058 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_q5_1' library in 0.023 sec
+ggml_metal_library_compile_all: compiled 'fa_vec_q8_0' library in 0.061 sec
+ggml_metal_library_compile_all: compiled 'mul_mv' library in 0.014 sec
+ggml_metal_library_compile_all: compiled 'mul_mv_mma' library in 0.029 sec
+ggml_metal_library_compile_all: compiled 'mul_mm' library in 0.019 sec
+ggml_metal_library_compile_all: compiled 'quantize' library in 0.032 sec
+ggml_metal_library_compile_all: compiled 'softmax' library in 0.008 sec
+ggml_metal_library_compile_all: compiled 'norm' library in 0.007 sec
+ggml_metal_library_compile_all: compiled 'unary' library in 0.047 sec
+ggml_metal_library_compile_all: compiled 'binbcast' library in 0.046 sec
+ggml_metal_library_compile_all: compiled 'reduce' library in 0.043 sec
+ggml_metal_library_compile_all: compiled 'tri' library in 0.042 sec
+ggml_metal_library_compile_all: compiled 'ssm' library in 0.030 sec
+ggml_metal_library_compile_all: compiled 'wkv' library in 0.021 sec
+ggml_metal_library_compile_all: compiled 'gated_delta_net' library in 0.021 sec
+ggml_metal_library_compile_all: compiled 'solve_tri' library in 0.022 sec
+ggml_metal_library_compile_all: compiled 'rope' library in 0.052 sec
+ggml_metal_library_compile_all: compiled 'conv' library in 0.039 sec
+ggml_metal_library_compile_all: compiled 'upscale' library in 0.046 sec
+ggml_metal_library_compile_all: compiled 'argsort' library in 0.012 sec
+ggml_metal_library_compile_all: compiled 'pool' library in 0.039 sec
+ggml_metal_library_compile_all: compiled 'misc' library in 0.013 sec
+ggml_metal_library_compile_all: loaded 36 libraries from embedded data in 0.063 sec (max single = 0.061 sec)
+ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+ggml_metal_device_init: GPU name:   MTL0 (Apple M4)
+ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+ggml_metal_device_init: simdgroup reduction   = true
+ggml_metal_device_init: simdgroup matrix mul. = true
+ggml_metal_device_init: has unified memory    = true
+ggml_metal_device_init: has bfloat            = true
+ggml_metal_device_init: has tensor            = false
+ggml_metal_device_init: use residency sets    = true
+ggml_metal_device_init: use shared buffers    = true
+ggml_metal_device_init: recommendedMaxWorkingSetSize  = 12713.12 MB
+parakeet_init_with_params_no_state: devices    = 3
+parakeet_init_with_params_no_state: backends   = 3
+parakeet_model_load: loading model
+parakeet_validate_hparams: non-standard Parakeet metadata: n_vocab = 1024, expected 8192
+. Transcription will be affected. parakeet_model_load: arch                   = Parakeet TDT
+parakeet_model_load: n_vocab                = 1024
+parakeet_model_load: n_audio_ctx            = 5000
+parakeet_model_load: n_audio_state          = 1024
+parakeet_model_load: n_audio_head           = 8
+parakeet_model_load: n_audio_layer          = 24
+parakeet_model_load: n_mels                 = 128
+parakeet_model_load: n_fft                  = 512
+parakeet_model_load: eps                    = 0.000010
+parakeet_model_load: ftype                  = 7
+parakeet_model_load: qntvr                  = 2
+parakeet_model_load: subsampling_factor     = 8
+parakeet_model_load: n_subsampling_channels = 256
+parakeet_model_load: n_conv_kernel          = 9
+parakeet_model_load: n_pred_dim             = 640
+parakeet_model_load: n_pred_layers          = 2
+parakeet_model_load: n_tdt_durations        = 5
+parakeet_model_load: n_max_tokens           = 10
+parakeet_model_load: loaded window function with 400 samples
+parakeet_model_load: loaded tdt_durations: [0 1 2 3 4 ]
+parakeet_model_load: loaded vocab with 1024 tokens (blank_id=1024, unk=0, bos=0, eos=0)
+parakeet_model_load:         MTL0 total size =   658.73 MB
+parakeet_model_load: model size    =  658.73 MB
+parakeet_init_with_params_no_state: initialized mel cache with n_fft = 512
+parakeet_backend_init_gpu: device 0: MTL0 (type: 1)
+parakeet_backend_init_gpu: found GPU device 0: MTL0 (type: 1, cnt: 0)
+parakeet_backend_init_gpu: using MTL0 backend
+ggml_metal_init: allocating
+ggml_metal_init: found device: Apple M4
+ggml_metal_init: picking default device: Apple M4
+ggml_metal_init: use fusion         = true
+ggml_metal_init: use concurrency    = true
+ggml_metal_init: use graph optimize = true
+parakeet_backend_init: using BLAS backend
+parakeet_init_state: enc_out state:    0.00 MB (meta) +    2.44 MB (data)
+parakeet_init_state: lstm state:    0.00 MB (meta) +    0.01 MB (data)
+parakeet_init_state: pred state:    0.00 MB (meta) +    0.00 MB (data)
+parakeet_init_state: compute buffer (encode) =  341.92 MB
+parakeet_init_state: compute buffer (decode) =   67.15 MB
+INFO:parakeet_relay:text refinement enabled: nvidia/canary-qwen-2.5b via ws://127.0.0.1:18781
+INFO:websockets.server:server listening on 127.0.0.1:18772
+INFO:parakeet_relay:Parakeet relay listening on ws://127.0.0.1:18772
+INFO:websockets.server:connection open
+INFO:core.speaker_session:Speaker connected (session=val-zzdki07khsd7)
+INFO:websockets.server:connection closed
+INFO:core.speaker_session:Speaker disconnected (session=val-zzdki07khsd7)

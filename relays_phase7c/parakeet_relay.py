@@ -212,14 +212,31 @@ async def _speaker_admitted(websocket, params):
 # Optional second pass (off unless STT_REFINE_ENGINE is set): re-listens to each finalized utterance with a separate
 # worker process (canary = Canary-Qwen-2.5B, or nemotron) and swaps the line in place. Works with every live engine,
 # including the default Parakeet TDT. Never on the live path; see core/refiner.py.
+#
+# STT_REFINE_TIMEOUT_S (2026-12-09): opt-in override of Refiner's per-job timeout (default 20.0s, inherited from
+# whatever "nemotron" originally needed, never re-tuned for Canary). Left as an explicit opt-in rather than
+# changed unconditionally, since STT_REFINE_ENGINE can still be "nemotron" and that default wasn't shown wrong
+# for it -- only measured for Canary. For Canary specifically, this pilot measured mean 0.87s / p95 1.68s per
+# *single* utterance when it completes; a value like 10.0 covers that with real margin while freeing a stuck
+# slot faster than 20s under queueing (docs/validation/CANARY_REFINEMENT_DESIGN.md section 5) -- set it
+# explicitly in the environment that configures Canary, not defaulted here.
 refiner = None
 if os.environ.get("STT_REFINE_ENGINE"):
     from core.refiner import Refiner
+    from core.refine_config import parse_refine_timeout
     from engines.streaming_worker_engine import StreamingWorkerEngine
     _refine_engine = StreamingWorkerEngine(os.environ["STT_REFINE_ENGINE"].strip().lower(),
                                            os.environ.get("STT_REFINE_WORKER_URL", "ws://127.0.0.1:8781"))
-    refiner = Refiner(_refine_engine, log_path=os.environ.get("STT_REFINE_LOG_FILE") or None)
-    logger.info("text refinement enabled: %s via %s", _refine_engine.model_name, _refine_engine.url)
+    _refine_kwargs = {"log_path": os.environ.get("STT_REFINE_LOG_FILE") or None}
+    _raw_timeout = os.environ.get("STT_REFINE_TIMEOUT_S")
+    _parsed_timeout = parse_refine_timeout(_raw_timeout)
+    if _raw_timeout and _parsed_timeout is None:
+        logger.warning("ignoring invalid STT_REFINE_TIMEOUT_S=%r (must be a positive number); using Refiner's default", _raw_timeout)
+    elif _parsed_timeout is not None:
+        _refine_kwargs["timeout"] = _parsed_timeout
+    refiner = Refiner(_refine_engine, **_refine_kwargs)
+    logger.info("text refinement enabled: %s via %s (timeout=%ss)", _refine_engine.model_name, _refine_engine.url,
+                refiner.timeout)
 
 
 async def main():

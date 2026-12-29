@@ -1,6 +1,11 @@
 # Svarah: access conditions and intended use for ScriptLiv validation
 
-Status: **not yet authorized for download or processing.** Recorded 2026-12-04.
+Status: **authorized.** Owner confirmed in chat, 2026-12-09: personally reviewed and accepted the Hugging Face
+gated access conditions on `ai4bharat/Svarah`. This resolves the earlier contradiction between this doc and
+`benchmarks/dataset_audit/DATASET_COMPATIBILITY_REPORT.md` (that report's "access granted after login" was real;
+this doc's "not yet authorized" was accurate as of 2026-12-04 and is now superseded).
+
+Recorded 2026-12-04, superseded 2026-12-09.
 
 ## Established
 
@@ -13,14 +18,16 @@ Status: **not yet authorized for download or processing.** Recorded 2026-12-04.
 - Local copy: `C:\data\svarah` (3 parquet files, 1.1 GB, README). Only the metadata and text columns have been read so far
   (this session, for the inspection). No audio has been decoded, processed or uploaded.
 
-## Unresolved (owner action)
+## Resolved
 
-- **Gated access.** The Hugging Face page requires accepting access conditions and sharing contact information, and an
-  access token to load it. The wording of those conditions is visible only to a signed-in user and has **not been read or
-  accepted by anyone on this project's behalf**. It is a condition separate from CC BY 4.0 and may add restrictions
-  beyond it. The owner should read it on Hugging Face and record the result here before the dataset is used.
-- It is not confirmed that the local copy was obtained under accepted terms, or that those terms permit running it through
-  ScriptLiv's models.
+- **Gated access.** Owner read and accepted the Hugging Face access conditions personally, 2026-12-09. Not re-read or
+  re-verified by Claude on the owner's behalf -- this entry records the owner's own statement, not an independent check.
+
+## Still open
+
+- Whether those terms permit running the dataset through ScriptLiv's models specifically (as opposed to generic
+  research use) was not separately itemized in the owner's confirmation. Flag if anything in the accepted terms'
+  actual wording turns out to restrict this.
 - Speaker consent coverage is not stated in the sources reviewed.
 
 ## Fit for the validation
@@ -33,6 +40,6 @@ Status: **not yet authorized for download or processing.** Recorded 2026-12-04.
 
 ## Conditions before any use
 
-1. Owner reads and records the Hugging Face access conditions (or declines).
+1. ~~Owner reads and records the Hugging Face access conditions (or declines).~~ Done, 2026-12-09.
 2. Owner authorizes use of the local copy; no clip leaves this machine, no clip is uploaded to any service.
 3. Attribution and a note of any modification (resampling, trimming, text normalisation) accompany every reported result.

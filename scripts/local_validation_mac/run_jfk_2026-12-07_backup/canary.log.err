@@ -1,0 +1,18 @@
+2026-12-07 12:40:03,811 WARNING OneLogger: Setting error_handling_strategy to DISABLE_QUIETLY_AND_REPORT_METRIC_ERROR for rank (rank=0) with OneLogger disabled. To override: explicitly set error_handling_strategy parameter.
+2026-12-07 12:40:03,813 INFO Final configuration contains 0 exporter(s)
+2026-12-07 12:40:03,813 WARNING No exporters were provided. This means that no telemetry data will be collected.
+W1207 12:40:07.683000 43736 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+2026-12-07 12:41:44,175 INFO loaded nvidia/canary-qwen-2.5b in 96s on mps, mem 5.2 GB
+[transformers] Passing `generation_config` together with generation-related arguments=({'max_new_tokens'}) is deprecated and will be removed in future versions. Please pass either a `generation_config` object OR all generation parameters explicitly, but not both.
+2026-12-07 12:41:45,609 INFO server listening on 127.0.0.1:18781
+2026-12-07 12:41:45,610 INFO Canary worker listening on ws://127.0.0.1:18781
+2026-12-07 12:44:58,049 INFO connection open
+2026-12-07 12:44:58,543 INFO 2.9s audio -> 0.48s: And so my fellow Americans.
+2026-12-07 12:44:58,544 INFO connection closed
+2026-12-07 12:45:00,233 INFO connection open
+2026-12-07 12:45:00,529 INFO 2.2s audio -> 0.29s: Ask not
+2026-12-07 12:45:00,529 INFO connection closed
+2026-12-07 12:45:06,407 INFO connection open
+2026-12-07 12:45:08,694 INFO 7.1s audio -> 2.28s: What your country can do for you ask what you can do for your country
+2026-12-07 12:45:08,695 INFO connection closed

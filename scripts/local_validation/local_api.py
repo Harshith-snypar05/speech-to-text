@@ -33,4 +33,9 @@ dbmod.set_db(mongomock.MongoClient().scriptliv_local_validation)
 from app.main import app  # noqa: E402
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("SCRIPTLIV_API_PORT", "8790")), log_level="warning")
+    # access_log=False: uvicorn's own access logger prints the full request line including the query
+    # string -- a real leak for /v1/oauth/callback?state=...&code=.... app.main's own redacted_access_log
+    # middleware (method + path only, never the query string) is the sole access-log line this process
+    # produces (plan doc SS36).
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("SCRIPTLIV_API_PORT", "8790")),
+                log_level="warning", access_log=False)
