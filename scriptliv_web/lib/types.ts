@@ -354,3 +354,79 @@ export interface AdminSessionItem {
   sharing: boolean;
   live: boolean;
 }
+
+/** P3.3 Workstream C -- GET /v1/sessions/{id}/preparation. Read-only: a session's own existing artifacts
+ *  and calendar association, assembled for preview. Never a generated substitute for missing data -- an
+ *  unavailable section says so explicitly instead of being omitted. */
+export interface MeetingPreparationCalendarContext {
+  status: "none" | "confirmed";
+  external_event_id?: string;
+  title?: string;
+  start?: string;
+  end?: string;
+  all_day?: boolean;
+  time_zone?: string;
+  attendee_count?: number;
+  last_known_as_of?: number;
+  connector_status?: string;
+}
+export interface MeetingPreparationArtifactSection {
+  type: string;
+  available: boolean;
+  artifact_id?: string;
+  session_id?: string;
+  version?: number;
+  status?: string;
+  content?: Record<string, unknown> | null;
+  generated_content?: Record<string, unknown> | null;
+  corrected?: boolean;
+  corrected_at?: number | null;
+  generation?: unknown;
+  error?: string | null;
+  created_at?: number;
+  updated_at?: number;
+}
+export interface MeetingPreparation {
+  session_id: string;
+  title: string;
+  started_at: number | null;
+  ended_at: number | null;
+  calendar_context: MeetingPreparationCalendarContext;
+  previous_meeting_context: { available: boolean; reason?: string };
+  artifacts: Record<string, MeetingPreparationArtifactSection>;
+}
+
+/** P3.3 Workstream D -- a draft Jira issue-creation payload derived from one action item. Always
+ *  `status: "pending_approval"` -- this project's frontend has no code path that can change it; there is no
+ *  approve/execute endpoint for it to call. `suggested_owner` is explicitly NOT a resolved Jira assignee. */
+export interface ActionProposal {
+  _id: string;
+  session_id: string;
+  artifact_id: string;
+  artifact_version: number;
+  action_item_index: number;
+  evidence_seqs: number[];
+  connector_id: string;
+  destination: string;
+  operation: string;
+  payload: { fields: Record<string, unknown> };
+  suggested_owner: string | null;
+  requesting_user_id: string;
+  approving_user_id: string | null;
+  approved_at: number | null;
+  status: "pending_approval";
+  external_provider_reference: string | null;
+  idempotency_key: string;
+  result_detail: unknown;
+  created_at: number;
+  updated_at: number;
+}
+export interface ActionProposalCreateInput {
+  connector_id: string;
+  artifact_version: number;
+  action_item_index: number;
+  project_key: string;
+  issue_type: string;
+  priority?: string;
+  labels?: string[];
+}

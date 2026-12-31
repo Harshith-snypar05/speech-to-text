@@ -109,3 +109,17 @@ def ensure_indexes(db):
     # by (_id, refreshing) in the atomic find_one_and_update in app/oauth_foundation.py::
     # claim_credential_for_refresh -- the existing _id index alone already covers the single-document
     # lookup; no separate index needed for the boolean `refreshing` field at this scale.
+    # CalendarEventReference (P3.3 Workstream B, OWNER AUTHORIZED 2026-12-29): one reference per (connector,
+    # provider event) pair -- enforces "no duplicate reference for the same provider event" and backs the
+    # atomic upsert in app/calendar_events.py::associate_calendar_event.
+    db.calendar_event_references.create_index([("connector_id", ASCENDING), ("external_event_id", ASCENDING)], unique=True)
+    # Deletion-cascade lookup ("every reference this session has") and the authorization-scoped listing
+    # query -- sparse on session_id since it is nullable per the approved SS10 entity spec.
+    db.calendar_event_references.create_index("session_id", sparse=True)
+    db.calendar_event_references.create_index("owner_canonical")
+    # ActionProposal (P3.3 Workstream D, OWNER AUTHORIZED 2026-12-29): one proposal per source action item
+    # per artifact version -- enforces the approved 1:1 action-item-to-issue mapping (ADR-005) and backs the
+    # atomic upsert in app/action_proposals.py::generate_action_proposal.
+    db.action_proposals.create_index(
+        [("artifact_id", ASCENDING), ("artifact_version", ASCENDING), ("action_item_index", ASCENDING)], unique=True)
+    db.action_proposals.create_index("session_id")

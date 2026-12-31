@@ -12,6 +12,8 @@ import { RisksCard } from "@/components/risks-card";
 import { OpenQuestionsCard } from "@/components/open-questions-card";
 import { AskCard } from "@/components/ask-card";
 import { MeetingTemplateCard } from "@/components/meeting-template-card";
+import { MeetingPreparationCard } from "@/components/meeting-preparation-card";
+import { ActionProposalsCard } from "@/components/action-proposals-card";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { download, fmtTime, shareLink } from "@/lib/format";
@@ -164,6 +166,8 @@ export default function SessionDetail() {
           {!live && token && <OpenQuestionsCard token={token} sessionId={id} />}
           {!live && token && <AskCard token={token} sessionId={id} />}
           {!live && token && <MeetingTemplateCard token={token} sessionId={id} />}
+          {!live && token && <MeetingPreparationCard token={token} sessionId={id} />}
+          {!live && token && <ActionProposalsCard token={token} sessionId={id} />}
 
           <div className="pt-2">
             {confirmDel ? (

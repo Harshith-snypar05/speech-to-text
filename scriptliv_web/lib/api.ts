@@ -1,10 +1,12 @@
 import { config } from "./config";
 import { apiMessage } from "./friendly-errors";
 import type {
+  ActionProposal, ActionProposalCreateInput,
   AdminAnalytics, AdminSessionItem, AdminUserItem, ActionItemsArtifact, ActionItemsContent, ActionItemsContentInput, ActionItemsVersionItem,
   AskTurn,
   AuthResult, BillingDetails, RegisterResult, Delivery, DecisionsArtifact, DecisionRegisterContent, DecisionRegisterContentInput, DecisionsVersionItem,
   FeedbackEntry, FeedbackInput,
+  MeetingPreparation,
   NotesArtifact, NotesContent, NotesContentInput, NotesVersionItem, OpenQuestionsArtifact, OpenQuestionsContent, OpenQuestionsContentInput, OpenQuestionsVersionItem,
   PaymentMethod, PaymentRow, Plans, RisksArtifact, RisksContent, RisksContentInput, RisksVersionItem,
   SessionItem, SettingsResponse, SharedView,
@@ -214,6 +216,16 @@ export const api = {
     request<{ feedback: FeedbackEntry[] }>(`/v1/sessions/${sid(id)}/feedback`, { token: t }).then((r) => r.feedback),
   deleteArtifactFeedback: (t: string, id: string, feedbackId: string) =>
     request<void>(`/v1/sessions/${sid(id)}/feedback/${feedbackId}`, { method: "DELETE", token: t }),
+
+  // Meeting preparation (P3.3 Workstream C): read-only, existing artifacts + existing calendar association.
+  getMeetingPreparation: (t: string, id: string) => request<MeetingPreparation>(`/v1/sessions/${sid(id)}/preparation`, { token: t }),
+
+  // Action proposals (P3.3 Workstream D): drafts only. Generation is idempotent -- the server returns the
+  // original proposal unchanged on a repeat call for the same source, regardless of the body sent here.
+  // There is no approve/execute call anywhere in this client, by design.
+  createActionProposal: (t: string, id: string, body: ActionProposalCreateInput) =>
+    request<ActionProposal>(`/v1/sessions/${sid(id)}/action-proposals`, { method: "POST", token: t, body }),
+  getActionProposal: (t: string, proposalId: string) => request<ActionProposal>(`/v1/action-proposals/${proposalId}`, { token: t }),
 
   // Admin endpoints
   adminAnalytics: (t: string) => request<AdminAnalytics>("/v1/admin/analytics", { token: t }),

@@ -5,7 +5,7 @@ import secrets
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from .. import account_deletion, usage
+from .. import account_deletion, calendar_events, usage
 from ..config import get_settings
 from ..deps import current_user, db_dep, now, verified_user
 
@@ -128,6 +128,7 @@ def delete_session(session_id: str, user=Depends(current_user), db=Depends(db_de
     db.artifacts.delete_many({"session_id": session_id})   # Phase 2 generated/corrected content for this session
     db.qa_turns.delete_many({"session_id": session_id})    # Phase 2 M7 Ask This Meeting history for this session
     db.feedback.delete_many({"session_id": session_id})    # Phase 2 M9 feedback on this session's artifacts/turns
+    calendar_events.delete_references_for_session(db, session_id)  # P3.3 Workstream B: SS10's own deletion rule
     db.sessions.delete_one({"_id": s["_id"]})  # usage records are kept: they are billing history, not transcript content
 
 

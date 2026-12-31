@@ -11,10 +11,11 @@ from fastapi.responses import JSONResponse
 access_log = logging.getLogger("scriptliv.access")
 
 from . import account_deletion
+from . import google_calendar_adapter
 from . import oauth_jira_adapter
 from .config import get_settings, production_problems
 from .db import get_db
-from .routers import account, admin, billing, connectors, intelligence, internal, oauth, sessions, usage_routes, workspaces
+from .routers import account, action_proposals, admin, billing, connectors, intelligence, internal, meeting_preparation, oauth, sessions, usage_routes, workspaces
 
 if os.environ.get("SCRIPTLIV_ENV", "").lower() == "production":
     _problems = production_problems()
@@ -26,6 +27,8 @@ if os.environ.get("SCRIPTLIV_ENV", "").lower() == "production":
 # never an error, when they are absent -- Jira then stays on DisconnectedAdapter like every other
 # provider. Logs activation state but never a secret value.
 access_log.info("oauth_jira_configured=%s", oauth_jira_adapter.configure_jira_from_env(get_settings()))
+# P3.3 Workstream A (OWNER AUTHORIZED 2026-12-29): same no-op-when-unconfigured pattern as Jira above.
+access_log.info("oauth_google_calendar_configured=%s", google_calendar_adapter.configure_google_calendar_from_env(get_settings()))
 
 # Interactive docs / openapi.json list every route (incl. /internal/*); published only when explicitly enabled for local dev.
 _DOCS = os.environ.get("SCRIPTLIV_ENABLE_DOCS", "").lower() in ("1", "true", "yes")
@@ -114,5 +117,5 @@ def healthz():
 
 
 for r in (account.router, admin.router, billing.router, usage_routes.router, sessions.router, internal.router, intelligence.router,
-          workspaces.router, connectors.router, oauth.router):
+          workspaces.router, connectors.router, oauth.router, meeting_preparation.router, action_proposals.router):
     app.include_router(r)

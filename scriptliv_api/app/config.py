@@ -89,6 +89,11 @@ class Settings:
     jira_client_secret: str = field(default_factory=lambda: os.environ.get("JIRA_CLIENT_SECRET", ""))
     jira_redirect_uri: str = field(default_factory=lambda: os.environ.get("JIRA_REDIRECT_URI", ""))
     jira_scopes: str = field(default_factory=lambda: os.environ.get("JIRA_SCOPES", ""))
+    # P3.3 Workstream A: no scopes env var by design -- the scope is the fixed, read-only
+    # google_calendar_adapter.READONLY_SCOPE constant, never deployment-configurable.
+    google_calendar_client_id: str = field(default_factory=lambda: os.environ.get("GOOGLE_CALENDAR_CLIENT_ID", ""))
+    google_calendar_client_secret: str = field(default_factory=lambda: os.environ.get("GOOGLE_CALENDAR_CLIENT_SECRET", ""))
+    google_calendar_redirect_uri: str = field(default_factory=lambda: os.environ.get("GOOGLE_CALENDAR_REDIRECT_URI", ""))
 
 
 def get_settings() -> Settings:
